@@ -1,0 +1,246 @@
+/* ============================================================
+   适老化全局样式 —— 设计令牌统一入口
+   几乎所有颜色/字号都应从这里取，避免视图内硬编码。
+   ============================================================ */
+
+:root {
+  /* 配色说明
+     品牌色取自官方 logo（applogo.png）的盾牌蓝 #1e5fe4。
+     红色不再作为品牌色，而是**专用于"危险/禁忌"语义**，避免
+     "品牌红"与"警告红"混用导致警示被稀释。
+     对比度约束（赛题适老化硬约束）：文字/图标对白底 ≥4.6:1。
+     每个语义色分三档：
+       -light   浅背景（配 -strong 或本色做正文，实测见下）
+       本色     边框与图形，也是白底上的可用文字色
+       -strong  强调文字/图标
+     改动后由 项目资料/tools/contrast_audit.js 复核。 */
+
+  /* —— 品牌：logo 蓝 —— */
+  --primary: #1e5fe4;        /* 盾牌蓝（logo 原色）  白底 5.51 */
+  --primary-light: #e8effc;  /* 压 --primary-strong 7.50 */
+  --primary-strong: #1a55cc; /* 悬停/强调            白底 6.53 */
+  --primary-border: #1e5fe4; /* 虚线框               白底 5.51 */
+
+  /* —— 危险：禁忌 / 严重风险 / 漏服告警 —— */
+  --danger: #c0392b;         /* 危险红               白底 5.44 */
+  --danger-light: #fdecea;   /* 压 --danger-strong 5.79 */
+  --danger-strong: #a93226;  /* 危险强调             白底 6.62 */
+  --danger-border: #b0342a;  /* 危险边框             白底 6.23 */
+
+  /* —— 其它语义色 —— */
+  --safe: #1e8449;           /* 安全绿        白底 4.72（原 #27ae60 仅 2.87） */
+  --safe-light: #e9f7ef;     /* 压 --safe-strong 6.36 */
+  --safe-strong: #166638;    /* 安全强调      白底 7.02 */
+  --warn: #8a5a00;           /* 警示黄        白底 5.93（原 #b9770e 仅 3.68） */
+  --warn-light: #fef5e7;     /* 压 --warn 5.48 */
+  --warn-strong: #6f4800;    /* 警示强调      白底 8.07 */
+  --info: #2471a3;           /* 信息蓝        白底 5.30 */
+  --info-light: #eaf2f8;     /* 压 --info 4.68 */
+  --info-strong: #1b567f;    /* 信息强调      白底 7.82 */
+  --teal: #0e6e5c;           /* 家属端        白底 6.17（原 #16a085 仅 3.28） */
+  --teal-strong: #0a5446;    /* 家属端顶栏底色 白字压其上 8.86 */
+  --purple: #8e44ad;         /* 用药问答      白底 5.87（原先硬编码） */
+
+  /* 中性色 */
+  --bg: #faf7f2;
+  --card-bg: #ffffff;
+  --text: #333b44;           /* 正文 */
+  --text-heading: #26313d;   /* 标题 */
+  --text-secondary: #56606b; /* 次级文字（相对白底 ≥4.6:1） */
+  --text-faint: #6b7480;     /* 弱提示（相对白底 ≥4.5:1） */
+  --text-on-primary: #ffffff;
+  --border: #e6e9ed;
+  --border-strong: #d4d9de;
+  --shadow: rgba(0, 0, 0, 0.08);
+  --zl: 99;                  /* 桌面顶栏层级 */
+  --zl-nav: 100;             /* 底部导航层级 */
+
+  /* 字号令牌（老年模式基准） */
+  --fs-h1: 27px;
+  --fs-h2: 22px;
+  --fs-body: 19px;
+  --fs-small: 16px;
+  --fs-num: 26px;
+  --elder-font: 18px;
+}
+
+/* 大字模式：仅放大令牌，字号全部走变量 */
+html.big-mode {
+  --elder-font: 22px;
+  --fs-h1: 34px;
+  --fs-h2: 28px;
+  --fs-body: 23px;
+  --fs-small: 20px;
+  --fs-num: 32px;
+}
+
+body {
+  margin: 0;
+  font-family: 'PingFang SC', 'Microsoft YaHei', '微软雅黑', sans-serif;
+  font-size: var(--elder-font);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 字号工具类 ---------- */
+.fs-h1  { font-size: var(--fs-h1); }
+.fs-h2  { font-size: var(--fs-h2); }
+.fs-body{ font-size: var(--fs-body); }
+.fs-small{ font-size: var(--fs-small); }
+.fs-num { font-size: var(--fs-num); }
+.muted  { color: var(--text-secondary); }
+.faint  { color: var(--text-faint); }
+
+/* ---------- 按钮 ---------- */
+.el-button--elder {
+  height: 64px;
+  font-size: var(--fs-body);
+  border-radius: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* ---------- 卡片 ---------- */
+.elder-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 12px var(--shadow);
+  margin-bottom: 18px;
+}
+
+.elder-card-title {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.elder-primary {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  border: none;
+}
+
+/* ---------- 播报/语音按钮 ---------- */
+.speak-btn { font-size: var(--fs-body); }
+.el-icon--speak { font-size: var(--fs-body); vertical-align: -2px; }
+
+/* ---------- Element Plus 全局字号兼容 ---------- */
+.el-message { font-size: var(--fs-small); }
+.el-dialog  { font-size: var(--elder-font); }
+.el-alert   { font-size: var(--fs-body); }
+.el-empty   { font-size: var(--fs-body); }
+
+/* ---------- 顶部栏 ---------- */
+.top-bar {
+  background: var(--primary);
+  color: var(--text-on-primary);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: var(--zl);
+}
+.top-bar .title {
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-bar .tools { display: flex; gap: 10px; }
+.top-bar .back-icon { font-size: 30px; }
+
+.page-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 110px;
+}
+
+/* ---------- 底部导航（适老化 Dock，居中胶囊） ---------- */
+.mode-banner {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 20px var(--shadow);
+  display: flex;
+  z-index: var(--zl-nav);
+  padding: 6px 8px;
+}
+.mode-banner a {
+  flex: 1;
+  text-align: center;
+  padding: 8px 2px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  border-radius: 999px;
+  transition: background .18s, color .18s;
+}
+.mode-banner a .nav-icon {
+  display: block;
+  font-size: 22px;
+  margin-bottom: 2px;
+  color: var(--text-faint);
+}
+.mode-banner a.active,
+.mode-banner a.router-link-active {
+  color: var(--primary);
+  font-weight: 700;
+  background: var(--primary-light);
+}
+.mode-banner a.active .nav-icon,
+.mode-banner a.router-link-active .nav-icon { color: var(--primary); }
+
+/* ---------- 红黄绿严重度标签 ---------- */
+.sev-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: var(--fs-small);
+}
+.sev-contraindicated { background: var(--danger-light); color: var(--danger); border: 2px solid var(--danger); }
+.sev-severe          { background: var(--danger-light); color: var(--danger); border: 2px solid var(--danger-border); }
+.sev-warning         { background: var(--warn-light); color: var(--warn); border: 2px solid var(--warn); }
+.sev-info            { background: var(--info-light); color: var(--info); border: 2px solid var(--info-strong); }
+.sev-safe            { background: var(--safe-light); color: var(--safe-strong); border: 2px solid var(--safe); }
+
+/* ---------- 服药时间轴状态 ---------- */
+.tl-taken    { color: var(--safe-strong); font-weight: 700; }
+.tl-due      { color: var(--danger); font-weight: 700; }   /* 已到点未服 → 警示红 */
+.tl-upcoming { color: var(--text-secondary); }
+
+/* ---------- 拍照/上传虚线框 ---------- */
+.drop-zone {
+  border: 3px dashed var(--primary-border);
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: background .18s;
+}
+.drop-zone:hover { background: var(--primary-light); }
+.drop-zone .dz-icon { font-size: 64px; color: var(--primary); }
+.drop-zone .dz-hint { font-size: var(--fs-body); margin-top: 12px; color: var(--text-secondary); }
+
+/* ---------- 表格行（说明书/识药结果） ---------- */
+.info-table { width: 100%; font-size: var(--fs-body); border-collapse: collapse; }
+.info-table td { padding: 10px; }
+.info-table td.k { width: 130px; font-weight: 700; }
+.info-table tr:nth-child(even) { background: #fafafa; }

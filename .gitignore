@@ -1,0 +1,46 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- Node ----
+node_modules/
+frontend/dist/
+
+# ---- 本地配置与密钥（务必不要提交）----
+.env
+backend/.env
+!backend/.env.example
+
+# ---- 运行期数据 ----
+backend/uploads/
+backend/medicine_shield.db
+backend/chroma_db/
+
+# ---- 嵌入模型（约 92 MB，不入库；见 README「获取嵌入模型」）----
+backend/models/huggingface/
+
+# ---- 自带 Python 运行时（约 74 MB，随交付包分发，不入库）----
+runtime/
+
+# ---- 桌面程序构建产物 ----
+app/
+app_src/bin/
+app_src/obj/
+
+# ---- 系统 / 编辑器噪音 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.tmp
+*.bak
+
+# ---- 渲染 / 校验预览产物（构建时生成，不入库）----
+**/pdf-qa/
+**/qa-shots/
+qa-sheet*.jpg
+contact-sheet*.png

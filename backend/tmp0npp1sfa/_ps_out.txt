@@ -1,0 +1,7 @@
+﻿使用“1”个参数调用“Speak”时发生异常:“系统上未安装语音，或没有当前安全设置可用的语音。”
+所在位置 行:1 字符: 202
++ ... 向2-银龄药盾\backend\tmp0npp1sfa\out.wav');$s.Speak('测试语音播报，银龄药盾');$s.Disp ...
++                                           ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : InvalidOperationException
+ 

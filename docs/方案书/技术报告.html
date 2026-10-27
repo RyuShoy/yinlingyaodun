@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>银龄药盾技术报告</title>
+<style>
+  @page { size: A4 portrait; margin: 2.5cm 3cm; }
+  html, body {
+    font-family: "SimSun", "宋体", serif;
+    font-size: 12pt;              /* 正文小四 */
+    line-height: 1.5;             /* 单倍行距 */
+    color: #000;
+  }
+  /* ===== 封面 ===== */
+  .cover { text-align: center; }
+  .cover .race { font-size: 24pt; font-weight: bold; letter-spacing: 2px; margin-top: 40pt; }
+  .cover .race-sub { font-size: 20pt; font-weight: bold; margin-top: 10pt; }
+  .cover .doc-type { font-size: 30pt; font-weight: bold; letter-spacing: 6px; margin-top: 70pt; }
+  .cover .fill-table { margin: 60pt auto 0; border-collapse: collapse; width: 72%; }
+  .cover .fill-table td { border: none; font-size: 16pt; padding: 8pt 4pt; text-align: left; }
+  .cover .fill-table td.label { width: 100pt; }
+  .cover .blank { border-bottom: 1px solid #000; display: inline-block; min-width: 160pt; }
+  .cover .date { margin-top: 60pt; font-size: 14pt; }
+
+  /* ===== 目录 ===== */
+  .toc-title { text-align: center; font-size: 22pt; font-weight: bold; margin: 10pt 0 16pt; }  /* 目录标题二号 */
+  .toc { font-size: 12pt; line-height: 2.0; }
+  .toc .l1 { font-weight: bold; }
+
+  /* ===== 标题层级 ===== */
+  h1.sec { font-size: 16pt; font-weight: bold; margin: 18pt 0 8pt; }   /* 一级 三号粗 */
+  h2.sub { font-size: 14pt; font-weight: bold; margin: 14pt 0 6pt; }   /* 二级 四号粗 */
+  h3.sub { font-size: 12pt; font-weight: bold; margin: 10pt 0 4pt; }   /* 三级 小四粗 */
+  p { margin: 4pt 0; text-indent: 2em; text-align: justify; }
+
+  /* ===== 表格 ===== */
+  table.data { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 10.5pt; }
+  table.data th, table.data td { border: 1px solid #333; padding: 4pt 6pt; text-align: left; }
+  table.data th { background: #f0f0f0; font-weight: bold; text-align: center; }
+  table.data td.center { text-align: center; }
+
+  /* ===== 图示 ===== */
+  .arch { width: 100%; margin: 8pt 0; font-size: 10.5pt; }
+  .arch .layer { border: 1px solid #333; padding: 4pt 8pt; margin: 2pt 0; text-align: center; }
+  .arch .layer.l1 { background: #fdecea; }
+  .arch .layer.l2 { background: #eaf2f8; }
+  .arch .layer.l3 { background: #e9f7ef; }
+  .arch .layer.l4 { background: #fef5e7; }
+
+  .pagebreak { page-break-before: always; }
+  .nobreak { page-break-inside: avoid; }
+  .caption { text-align: center; font-size: 10.5pt; font-weight: bold; margin: 2pt 0 6pt; }
+  .note { font-size: 10.5pt; color: #333; }
+  .appendix-item { margin: 6pt 0; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 封面 ==================== -->
+<div class="cover">
+  <div class="race">2026年第八届全球校园人工智能算法精英大赛</div>
+  <div class="race-sub">算法创新赛</div>
+  <div class="doc-type">技术报告</div>
+  <table class="fill-table">
+    <tr><td class="label">团队名称：</td><td><span class="blank">&nbsp;</span></td></tr>
+    <tr><td class="label">参赛编号：</td><td><span class="blank">AIC-2026-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td></tr>
+    <tr><td class="label">作品名称：</td><td>银龄药盾——AI适老用药守护平台</td></tr>
+    <tr><td class="label">日期：</td><td><span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;&nbsp;月&nbsp;&nbsp;日&nbsp;&nbsp;&nbsp;&nbsp;</span></td></tr>
+  </table>
+</div>
+
+<div class="pagebreak"></div>
+
+<!-- ==================== 目录 ==================== -->
+<div class="toc-title">目&nbsp;&nbsp;录</div>
+<div class="toc">
+  <div class="l1">作品简介</div>
+  <div class="l1">一、项目概述</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（一）项目背景与意义</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1．老年人用药安全面临的多重痛点</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2．本作品的社会价值与政策意义</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（二）赛题方向定位</div>
+  <div class="l1">二、系统设计与核心算法</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（一）系统总体架构</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（二）识药引擎：OCR 与多级别名匹配</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（三）说明书适老解析引擎</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（四）成分级相互作用检测引擎</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（五）RAG 用药问答引擎</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（六）适老化交互设计</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（七）算法可解释性与可视化</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（八）系统性能与量化评估</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;（九）应用前景与商业模式</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1．市场需求分析</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2．目标用户与应用场景</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3．竞争格局与差异化优势</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;4．商业模式与盈利来源</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;5．推广路径与发展规划</div>
+  <div class="l1">三、附录</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;附录 A：数据资产清单</div>
+  <div>&nbsp;&nbsp;&nbsp;&nbsp;附录 B：关键算法参数表</div>
+</div>
+
+<div class="pagebreak"></div>
+
+<!-- ==================== 作品简介 ==================== -->
+<h1 class="sec" style="text-align:center;">作品简介</h1>
+<p>“银龄药盾”是面向老年人用药安全的一站式守护平台。针对老年人“看不清说明书、记不住服药、查不出药物冲突、家属管不了”四大痛点，作品以拍照识药、说明书适老解读、成分级冲突检测、服药日历打卡、RAG 用药问答、家属远程守护六大功能构成闭环，四大 AI 引擎（OCR 识药、结构化解析、相互作用规则引擎、向量检索问答）全部本地运行、弱网可用。</p>
+<p>在效果上，识药引擎在 OCR 噪声下匹配率由仅精确匹配的 18% 提升至 93%；成分级冲突检测引擎对药库全部 3240 种两两组合实现 100% 召回、0% 误报，检测延迟低至毫秒级。在应用上，作品已形成可现场演示的完整软件系统，面向社区老年服务、居家养老、家庭用药管理等场景，兼顾算法创新深度与工程化落地能力。</p>
+
+<div class="pagebreak"></div>
+
+<!-- ==================== 一、项目概述 ==================== -->
+<h1 class="sec">一、项目概述</h1>
+
+<h2 class="sub">（一）项目背景与意义</h2>
+
+<h3 class="sub">1．老年人用药安全面临的多重痛点</h3>
+<p>（1）看不清。药品说明书字号普遍偏小、术语密集，老年人难以阅读。国家药监局于 2023 年底启动药品说明书适老化改革试点，从官方层面印证了“老人读不懂说明书”是普遍存在的痛点。</p>
+<p>（2）记不住。慢性病老年人平均同时服用多种药物，服药时间、饭前饭后、漏服后如何处理，全靠个人记忆，错服、漏服现象高发。</p>
+<p>（3）查不出。多药联用的相互作用风险隐蔽性强——如华法林与阿司匹林联用出血风险倍增；复方感冒药与退烧药同服导致对乙酰氨基酚成分叠加，是药物性肝损伤最常见原因。老年人及其家属几乎缺乏自查手段。</p>
+<p>（4）管不了。子女异地工作，无法及时了解父母是否按时、按量服药。</p>
+
+<h3 class="sub">2．本作品的社会价值与政策意义</h3>
+<p>本作品选题落在“适老 + 用药安全”双热点交叉处，直接呼应“积极应对人口老龄化国家战略”。四大 AI 引擎全部本地运行，不依赖云端服务，弱网、离线场景下仍可工作，契合基层社区与农村地区的实际使用条件。在医疗合规层面，作品明确定位为“用药提醒与知识参考，不替代医嘱”，坚持安全底线。</p>
+
+<h2 class="sub">（二）赛题方向定位</h2>
+<p>本作品参加“算法创新赛——AI+场景创新”。赛题鼓励“推动人工智能算法的工程化落地与软件产品创新”。作品严格对标该方向：四大核心引擎均自主实现而非简单调包，全流程可现场演示，并具备可量化的算法性能指标（识别率、召回率、误报率、延迟），体现算法创新与工程落地的双重能力。</p>
+
+<div class="pagebreak"></div>
+
+<!-- ==================== 二、系统设计与核心算法 ==================== -->
+<h1 class="sec">二、系统设计与核心算法</h1>
+
+<h2 class="sub">（一）系统总体架构</h2>
+<p>系统采用四层架构，前后端分离，AI 能力全部下沉到本地引擎，避免对云端的依赖。</p>
+<div class="arch nobreak">
+  <div class="layer l1">前端层　Vue 3 + Element Plus　·　7 个适老化视图（首页 / 识药 / 说明书 / 药箱 / 日历 / 问答 / 家属）　·　Web Speech API 语音播报与语音输入</div>
+  <div class="layer l2">接口层　FastAPI　·　14 个 REST 端点（识药 / 解析 / 冲突 / 药箱 / 日历 / 家属 / 问答 / 指标）</div>
+  <div class="layer l3">AI 引擎层　识药引擎（RapidOCR + 四级索引 + 模糊匹配）· 解析引擎（LLM + 正则双模式）· 冲突引擎（成分级规则）· 问答引擎（RAG）</div>
+  <div class="layer l4">数据层　SQLite（服药计划）· 81 种药品库 · 61 条规则 · 10 篇知识文档 · ChromaDB 向量库</div>
+</div>
+<p class="caption">图 1　系统总体架构</p>
+
+<h2 class="sub">（二）识药引擎：OCR 与多级别名匹配</h2>
+<p>识药引擎负责“拍照 → 识别文字 → 匹配药品”的完整链路。图像预处理采用 CLAHE 自适应直方图均衡增强对比度，并对超长边降采样；随后由 RapidOCR（ONNXRuntime CPU 版）离线提取文字与置信度，按置信度阈值过滤低质量结果。</p>
+<p>匹配阶段为 81 种老年常用药构建“商品名 / 通用名 / 成分别名”四级索引（如“络活喜”映射到氨氯地平），结合 SequenceMatcher 相似度做模糊匹配以容错 OCR 误识。精确命中计 100 分，模糊匹配按相似度折算（上限 80 分），命中阈值 57 分，低于阈值仅返回候选列表供用户确认，避免误报。</p>
+<p>量化评估显示：四级别名识别率中，通用名、商品名、别名均达 100%，成分名达 98.9%（Top-3 达 100%）。OCR 噪声鲁棒性消融实验中，仅精确匹配的 Top-1 命中率约 18%，加入模糊匹配后恢复至 93% 左右，模糊匹配带来约 +75 个百分点的增益。</p>
+
+<h2 class="sub">（三）说明书适老解析引擎</h2>
+<p>说明书解析引擎将冗长的药品说明书转换为“大字、话短、有重点”的适老化卡片。流程为：OCR 全文识别 → 结构化提取（药品名称、成分、用法用量、服用时机、禁忌、不良反应、老年用药注意）→ 逐要点生成卡片并支持逐卡语音朗读。</p>
+<p>提取采用“LLM + 正则”双模式：配置 DeepSeek API Key 时由大模型完成结构化提取，未配置时自动降级为正则规则提取，功能不失效。这一“克制式降级”设计保证了系统在无网络、无大模型条件下仍可提供完整服务，体现工程化鲁棒性。</p>
+
+<h2 class="sub">（四）成分级相互作用检测引擎</h2>
+<p>相互作用检测是作品的核心差异化能力。多数竞品仅做“药名级”黑名单提醒，无法发现“药名不同、成分重叠”的风险组合——如复方感冒药与退烧药同服导致对乙酰氨基酚过量。本引擎做“成分级”推理：先把药箱内每个药品映射到其成分，再与两两相互作用规则、重复成分规则比对，最终给出“禁忌 / 严重 / 谨慎 / 提示”四级严重度分级，并附通俗中文解释。</p>
+<p>引擎内置 50 条两两相互作用规则与 11 条重复成分规则，并通过 20 组类别成分映射（如“沙坦类”降压药）识别化学名不同但药理同类的药品。对药库全部 3240 种两两组合（C(81,2)）的离线全量验证中，对级召回率 105/105、规则级召回率 112/112、红黄绿分级正确率 100%，负样本误报率 0/3135，即 0%。</p>
+
+<h2 class="sub">（五）RAG 用药问答引擎</h2>
+<p>用药问答基于检索增强生成（RAG），在本地以 bge-small-zh-v1.5 嵌入模型将 10 篇适老用药安全文档与 81 张药品知识卡切分为 144 个知识段并向量化，存入 ChromaDB。回答时先检索 Top-K 相关片段，再经三级降级生成：DeepSeek 在线生成 → 本地模板组织检索结果 → 纯检索返回。</p>
+<p>回答强制附带知识来源（如“根据【08_漏服药物怎么办.md】”），做到可溯源、抗幻觉。嵌入模型随项目本地缓存，检索不访问网络，与“弱网可用”定位一致。</p>
+
+<h2 class="sub">（六）适老化交互设计</h2>
+<p>前端遵循三条适老化硬约束并逐项落实：其一，高对比度——全部正文、次级文字、弱提示令牌对比度实测不低于 4.6:1（安全绿、警示黄、家属端青绿等语义色均已校色达标）；其二，彻底的大字模式——字号全部通过 CSS 变量统一控制，一键切换全局放大；其三，无 emoji 图标——统一使用矢量图标，并对关键信息提供 TTS 语音播报与 STT 语音输入。</p>
+
+<h2 class="sub">（七）算法可解释性与可视化</h2>
+<p>为让“AI 为何如此判断”可见，作品在三个层面做了可解释性设计：识药页将 OCR 识别框叠加回原图并按置信度分色、展示候选药品得分条与命中阈值；药箱页提供“药品 → 成分 → 规则”三级推理链关系图，逐条标注命中的成分与规则编号；新增算法仪表盘页，实时读取数据资产规模、实测延迟、离线全量评估结论与运行模式，所有指标均为现场统计而非硬编码。</p>
+
+<h2 class="sub">（八）系统性能与量化评估</h2>
+<div class="nobreak">
+<p class="caption">表 1　核心性能指标（CPU 实测）</p>
+<table class="data">
+  <tr><th style="width:46%">指标</th><th>结果</th></tr>
+  <tr><td>药品匹配延迟（含索引扫描，20 次取中位数）</td><td class="center">42.078 ms</td></tr>
+  <tr><td>冲突检测延迟（两药组合）</td><td class="center">0.181 ms</td></tr>
+  <tr><td>识药别名识别率（通用名 / 商品名 / 别名）</td><td class="center">100%</td></tr>
+  <tr><td>识药别名识别率（成分名，Top-3）</td><td class="center">100%（Top-1 98.9%）</td></tr>
+  <tr><td>OCR 噪声下模糊匹配增益</td><td class="center">约 +75 pp（18% → 93%）</td></tr>
+  <tr><td>冲突检测对级召回率</td><td class="center">105/105 = 100%</td></tr>
+  <tr><td>冲突检测规则级召回率</td><td class="center">112/112 = 100%</td></tr>
+  <tr><td>负样本误报率</td><td class="center">0/3135 = 0%</td></tr>
+  <tr><td>冒烟测试</td><td class="center">30 / 30 通过</td></tr>
+</table>
+</div>
+<p>上述指标由固定随机种子（seed=42）的离线评估脚本测得，可复现；延迟为现场基准测试结果。</p>
+
+<h2 class="sub">（九）应用前景与商业模式</h2>
+
+<h3 class="sub">1．市场需求分析</h3>
+<p>我国 60 岁以上老年人口已超 2.8 亿，老龄化程度持续加深。老年人普遍患有高血压、糖尿病、冠心病等慢性病，一人同时服用 3 至 5 种甚至更多药物已成常态，多药联用带来的相互作用风险、重复用药、漏服错服等问题随之凸显。与此同时，异地子女与父母分居比例逐年上升，家庭对“远程照护父母用药”的需求日益刚性。药品说明书适老化改革的推进，更从政策层面确认了适老用药服务存在巨大空白。</p>
+
+<h3 class="sub">2．目标用户与应用场景</h3>
+<p>作品的目标用户分为三类：其一，老年人自身，通过大字界面、语音播报、一键打卡等适老交互直接使用；其二，异地子女与家属，通过绑定码远程查看老人服药进度与漏服情况；其三，社区老年服务中心、基层药店、社区医生与养老机构，作为慢病管理与用药安全教育的辅助工具。典型场景覆盖居家养老、社区日间照料、家庭多药管理、出院后用药随访等。</p>
+
+<h3 class="sub">3．竞争格局与差异化优势</h3>
+<p>现有用药类产品多停留在“药名级黑名单提醒”与“服药闹钟”层面，缺乏对药物成分的深层理解，也难以在无网络环境下完整运行。本作品的差异化壁垒体现在四重：一是成分级冲突检测，能发现药名不同但成分叠加的风险组合（如复方感冒药与退烧药导致对乙酰氨基酚过量）；二是全本地离线运行，OCR、检索、规则引擎均不依赖云端，隐私数据不出设备；三是可量化的算法指标，全量验证 100% 召回、0% 误报，具备工程可信度；四是真正落地的适老设计，高对比度、大字模式、语音交互逐项达标。</p>
+
+<h3 class="sub">4．商业模式与盈利来源</h3>
+<p>作品规划三条商业路径：面向社区与养老机构提供本地化部署与运维服务，按机构规模收取年度服务费；面向家庭用户提供增值订阅，涵盖多成员药箱管理、用药报告与异常提醒；面向基层医疗机构与药店提供脱敏后的区域用药安全分析服务，辅助慢病管理与药学干预。三条路径共同构成“机构部署 + 家庭订阅 + 数据服务”的复合收入结构。</p>
+
+<h3 class="sub">5．推广路径与发展规划</h3>
+<p>推广采取“社区试点先行、医疗机构背书、规模化复制”三步走：先在社区老年服务中心与养老机构落地试点，积累真实使用数据与老年用户反馈；进而引入社区医生与药师进行专业审核与背书，形成合规可信的口碑；最终面向更多社区与家庭规模化推广，并持续扩充药库与规则库，拓展服药间隔建议、家属远程提醒等功能，向更完整的老年用药安全守护平台演进。</p>
+
+<div class="pagebreak"></div>
+
+<!-- ==================== 三、附录 ==================== -->
+<h1 class="sec">三、附录</h1>
+
+<h2 class="sub">附录 A：数据资产清单</h2>
+<div class="nobreak">
+<table class="data">
+  <tr><th style="width:46%">资产</th><th>规模</th></tr>
+  <tr><td>药品库</td><td>81 种（覆盖老年十余类慢性病）</td></tr>
+  <tr><td>两两相互作用规则</td><td>50 条</td></tr>
+  <tr><td>重复成分规则</td><td>11 条</td></tr>
+  <tr><td>类别成分映射</td><td>20 组</td></tr>
+  <tr><td>适老用药安全知识文档</td><td>10 篇</td></tr>
+  <tr><td>向量知识段</td><td>144 段（512 维）</td></tr>
+</table>
+</div>
+
+<h2 class="sub">附录 B：关键算法参数表</h2>
+<div class="nobreak">
+<table class="data">
+  <tr><th style="width:46%">参数</th><th>取值</th></tr>
+  <tr><td>OCR 置信度阈值</td><td>0.45</td></tr>
+  <tr><td>药品匹配命中阈值</td><td>57 分（精确 100 / 模糊上限 80）</td></tr>
+  <tr><td>嵌入模型</td><td>BAAI/bge-small-zh-v1.5（512 维）</td></tr>
+  <tr><td>RAG 检索 Top-K</td><td>4</td></tr>
+  <tr><td>OCR 引擎</td><td>RapidOCR（ONNXRuntime CPU）</td></tr>
+  <tr><td>问答生成模式</td><td>DeepSeek 在线 / 离线模板降级</td></tr>
+</table>
+</div>
+
+<p class="note" style="margin-top:10pt;">注：本报告所述性能数据均来自项目内离线评估脚本与现场基准测试，可在复现环境中重跑验证。</p>
+
+</body>
+</html>

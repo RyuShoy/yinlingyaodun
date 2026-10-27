@@ -1,0 +1,1955 @@
+{
+  "drugs": [
+    {
+      "id": "amlodipine",
+      "name": "苯磺酸氨氯地平片",
+      "brand": "络活喜",
+      "aliases": [
+        "氨氯地平",
+        "安内真",
+        "压氏达"
+      ],
+      "category": "降压药",
+      "class_name": "钙通道阻滞剂（地平类）",
+      "ingredients": [
+        "苯磺酸氨氯地平"
+      ],
+      "usage": "口服，一次5mg（1片），一日1次",
+      "timing": "每日固定时间服用，饭前饭后均可",
+      "contraindications": [
+        "对二氢吡啶类钙拮抗剂过敏者"
+      ],
+      "elderly_notes": "老年及肝功能不全者建议从2.5mg起始；起效平缓，勿因血压未立即下降而加量",
+      "common_effects": "脚踝水肿、面部潮红、头痛、心悸",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "30℃以下密封保存"
+    },
+    {
+      "id": "valsartan",
+      "name": "缬沙坦胶囊",
+      "brand": "代文",
+      "aliases": [
+        "缬沙坦",
+        "缬克",
+        "怡方"
+      ],
+      "category": "降压药",
+      "class_name": "血管紧张素受体拮抗剂（沙坦类）",
+      "ingredients": [
+        "缬沙坦"
+      ],
+      "usage": "口服，一次80mg（1粒），一日1次",
+      "timing": "每日固定时间服用，饭前饭后均可，可与食物同服",
+      "contraindications": [
+        "妊娠期妇女",
+        "严重肝功能不全",
+        "双侧肾动脉狭窄",
+        "高钾血症"
+      ],
+      "elderly_notes": "定期监测血钾和肾功能；避免与大量钾盐补充剂同服",
+      "common_effects": "头晕、疲乏、咳嗽（较普利类少见）",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "enalapril",
+      "name": "马来酸依那普利片",
+      "brand": "",
+      "aliases": [
+        "依那普利",
+        "依苏"
+      ],
+      "category": "降压药",
+      "class_name": "血管紧张素转换酶抑制剂（普利类）",
+      "ingredients": [
+        "马来酸依那普利"
+      ],
+      "usage": "口服，起始一次5mg，一日1次，可逐渐调整",
+      "timing": "每日固定时间服用",
+      "contraindications": [
+        "妊娠期妇女",
+        "双侧肾动脉狭窄",
+        "血管神经性水肿病史者"
+      ],
+      "elderly_notes": "约20%患者出现干咳，不能耐受可换沙坦类；定期监测血钾、肾功能",
+      "common_effects": "干咳、头晕、低血压（首剂）",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "metoprolol",
+      "name": "酒石酸美托洛尔片",
+      "brand": "倍他乐克",
+      "aliases": [
+        "美托洛尔",
+        "托西尔康"
+      ],
+      "category": "降压药",
+      "class_name": "β受体阻滞剂（洛尔类）",
+      "ingredients": [
+        "酒石酸美托洛尔"
+      ],
+      "usage": "口服，一次25-50mg，一日2次，剂量遵医嘱",
+      "timing": "早晨和晚上固定时间服用",
+      "contraindications": [
+        "严重心动过缓",
+        "II-III度房室传导阻滞",
+        "严重支气管哮喘",
+        "心源性休克"
+      ],
+      "elderly_notes": "不可突然停药（可致心率血压反跳），需在医生指导下逐渐减量；脉搏低于55次/分及时就诊",
+      "common_effects": "心率减慢、疲乏、手脚发凉",
+      "missed_dose": "想起时立即补服；若接近下次服药时间则跳过，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "nifedipine_gcs",
+      "name": "硝苯地平控释片",
+      "brand": "拜新同",
+      "aliases": [
+        "硝苯地平",
+        "欣然",
+        "纳欣同"
+      ],
+      "category": "降压药",
+      "class_name": "钙通道阻滞剂（地平类）",
+      "ingredients": [
+        "硝苯地平"
+      ],
+      "usage": "口服，一次30mg（1片），一日1次，整片吞服",
+      "timing": "每日固定时间，餐前餐后均可",
+      "contraindications": [
+        "心源性休克",
+        "不稳定型心绞痛急性发作期"
+      ],
+      "elderly_notes": "必须整片吞服，不可掰开嚼碎（破坏控释结构）；粪便中排出完整空壳属正常现象",
+      "common_effects": "脚踝水肿、面部潮红、头痛、牙龈增生",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "losartan",
+      "name": "氯沙坦钾片",
+      "brand": "科素亚",
+      "aliases": [
+        "氯沙坦"
+      ],
+      "category": "降压药",
+      "class_name": "血管紧张素受体拮抗剂（沙坦类）",
+      "ingredients": [
+        "氯沙坦钾"
+      ],
+      "usage": "口服，一次50mg（1片），一日1次",
+      "timing": "每日固定时间服用，饭前饭后均可",
+      "contraindications": [
+        "妊娠期妇女",
+        "双侧肾动脉狭窄",
+        "高钾血症"
+      ],
+      "elderly_notes": "定期监测血钾和肾功能；与保钾利尿剂合用需谨慎",
+      "common_effects": "头晕、疲乏",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "metformin",
+      "name": "盐酸二甲双胍片",
+      "brand": "格华止",
+      "aliases": [
+        "二甲双胍",
+        "君力达",
+        "美迪康"
+      ],
+      "category": "降糖药",
+      "class_name": "双胍类",
+      "ingredients": [
+        "盐酸二甲双胍"
+      ],
+      "usage": "口服，一次0.5g（1片），一日2-3次，剂量遵医嘱",
+      "timing": "随餐或餐后服用，减少胃肠不适",
+      "contraindications": [
+        "严重肾功能不全（eGFR<30）",
+        "代谢性酸中毒",
+        "严重感染或缺氧状态"
+      ],
+      "elderly_notes": "肾功能随年龄下降，老年患者需定期检查肾功能（每3-6个月）；做增强CT等碘造影检查前需暂停并在检查后48小时恢复",
+      "common_effects": "胃肠不适（腹泻、恶心）、金属味",
+      "missed_dose": "餐中想起立即补服；餐后才想起可跳过，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "glimepiride",
+      "name": "格列美脲片",
+      "brand": "亚莫利",
+      "aliases": [
+        "格列美脲",
+        "万苏平"
+      ],
+      "category": "降糖药",
+      "class_name": "磺脲类促泌剂",
+      "ingredients": [
+        "格列美脲"
+      ],
+      "usage": "口服，起始一次1mg，一日1次，早餐前或早餐时服用",
+      "timing": "早餐前或与早餐同服",
+      "contraindications": [
+        "1型糖尿病",
+        "糖尿病酮症酸中毒",
+        "严重肝肾功能不全"
+      ],
+      "elderly_notes": "老年患者低血糖风险高，建议从小剂量起始；随身携带糖果，出现心慌、出汗、手抖立即进食并测血糖",
+      "common_effects": "低血糖（心慌、出汗、手抖、饥饿感）",
+      "missed_dose": "早餐前想起立即补服；当日已过午餐则不再补服，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "acarbose",
+      "name": "阿卡波糖片",
+      "brand": "拜唐苹",
+      "aliases": [
+        "阿卡波糖",
+        "卡博平"
+      ],
+      "category": "降糖药",
+      "class_name": "α-糖苷酶抑制剂",
+      "ingredients": [
+        "阿卡波糖"
+      ],
+      "usage": "口服，一次50mg（1片），一日3次，随第一口饭嚼服",
+      "timing": "随每餐第一口饭嚼服",
+      "contraindications": [
+        "严重疝气或肠梗阻",
+        "严重肝硬化",
+        "糖尿病昏迷前期"
+      ],
+      "elderly_notes": "单用本药发生低血糖时，吃普通糖果（蔗糖）无效，必须口服葡萄糖；避免与胃肠动力药同服",
+      "common_effects": "腹胀、排气增多（通常2-4周后缓解）",
+      "missed_dose": "餐中想起随餐补服；餐后想起则跳过，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "dapagliflozin",
+      "name": "达格列净片",
+      "brand": "安达唐",
+      "aliases": [
+        "达格列净",
+        "远达唐"
+      ],
+      "category": "降糖药",
+      "class_name": "SGLT2抑制剂（列净类）",
+      "ingredients": [
+        "达格列净"
+      ],
+      "usage": "口服，一次10mg（1片），一日1次",
+      "timing": "早晨固定时间，餐前餐后均可",
+      "contraindications": [
+        "1型糖尿病",
+        "严重肾功能不全",
+        "反复泌尿生殖系统感染未控制者"
+      ],
+      "elderly_notes": "注意会阴部卫生，多饮水，预防泌尿生殖感染；出现发热、尿痛、乏力需警惕酮症酸中毒",
+      "common_effects": "尿路感染、外阴瘙痒、多尿、轻度脱水",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "30℃以下密封保存"
+    },
+    {
+      "id": "atorvastatin",
+      "name": "阿托伐他汀钙片",
+      "brand": "立普妥",
+      "aliases": [
+        "阿托伐他汀",
+        "阿乐"
+      ],
+      "category": "调脂药",
+      "class_name": "他汀类",
+      "ingredients": [
+        "阿托伐他汀"
+      ],
+      "usage": "口服，一次10-20mg，一日1次，剂量遵医嘱",
+      "timing": "每日任意固定时间（晚间服用效果略佳）",
+      "contraindications": [
+        "活动性肝病",
+        "不明原因转氨酶持续升高",
+        "妊娠期及哺乳期妇女"
+      ],
+      "elderly_notes": "出现不明原因肌肉酸痛、无力、尿色加深（酱油色尿）立即停药就医——警惕横纹肌溶解；避免大量饮用西柚汁",
+      "common_effects": "肌肉酸痛、消化不良、转氨酶升高",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "rosuvastatin",
+      "name": "瑞舒伐他汀钙片",
+      "brand": "可定",
+      "aliases": [
+        "瑞舒伐他汀",
+        "舒夫坦"
+      ],
+      "category": "调脂药",
+      "class_name": "他汀类",
+      "ingredients": [
+        "瑞舒伐他汀"
+      ],
+      "usage": "口服，一次5-10mg，一日1次，剂量遵医嘱",
+      "timing": "每日任意固定时间",
+      "contraindications": [
+        "活动性肝病",
+        "严重肾功能不全者大剂量使用",
+        "妊娠期及哺乳期妇女"
+      ],
+      "elderly_notes": "同他汀类：警惕肌肉酸痛、无力、酱油色尿，出现立即就医；避免大量饮用西柚汁",
+      "common_effects": "肌肉酸痛、头痛、转氨酶升高",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "aspirin",
+      "name": "阿司匹林肠溶片",
+      "brand": "拜阿司匹灵",
+      "aliases": [
+        "阿司匹林",
+        "阿司匹灵"
+      ],
+      "category": "抗血小板药",
+      "class_name": "抗血小板聚集药",
+      "ingredients": [
+        "阿司匹林"
+      ],
+      "usage": "口服，一次100mg（1片），一日1次",
+      "timing": "餐前整片吞服（肠溶片空腹吸收更好）",
+      "contraindications": [
+        "活动性消化道出血",
+        "血友病",
+        "严重血小板减少",
+        "阿司匹林哮喘"
+      ],
+      "elderly_notes": "70岁以上老人需医生评估获益与出血风险后使用；观察黑便、牙龈出血、皮下瘀斑；拔牙或手术前告知医生正在服用",
+      "common_effects": "胃部不适、出血倾向增加",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封避潮保存"
+    },
+    {
+      "id": "clopidogrel",
+      "name": "硫酸氢氯吡格雷片",
+      "brand": "波立维",
+      "aliases": [
+        "氯吡格雷",
+        "泰嘉"
+      ],
+      "category": "抗血小板药",
+      "class_name": "抗血小板聚集药",
+      "ingredients": [
+        "氯吡格雷"
+      ],
+      "usage": "口服，一次75mg（1片），一日1次",
+      "timing": "每日固定时间，餐前餐后均可",
+      "contraindications": [
+        "活动性出血",
+        "严重肝功能损害"
+      ],
+      "elderly_notes": "冠脉支架术后不可自行停药（支架血栓风险）；择期手术需与心内科医生沟通停药时间；避免与奥美拉唑同服（降低疗效）",
+      "common_effects": "出血倾向、腹痛、消化不良",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "warfarin",
+      "name": "华法林钠片",
+      "brand": "",
+      "aliases": [
+        "华法林",
+        "可密定"
+      ],
+      "category": "抗凝药",
+      "class_name": "维生素K拮抗剂（抗凝药）",
+      "ingredients": [
+        "华法林"
+      ],
+      "usage": "口服，剂量个体化，严格遵医嘱，定期监测INR",
+      "timing": "每日固定时间（建议晚上）",
+      "contraindications": [
+        "活动性出血",
+        "严重高血压未控制",
+        "近期手术",
+        "妊娠期妇女（机械瓣膜者权衡）"
+      ],
+      "elderly_notes": "绿叶菜（菠菜、西兰花）摄入量保持稳定（大量维生素K影响药效）；感冒自行买药前咨询药师（很多感冒药、抗生素影响华法林）；观察出血迹象：牙龈出血、瘀斑、黑便、尿血",
+      "common_effects": "出血（牙龈、皮下、消化道、泌尿道）",
+      "missed_dose": "当日想起当日补服；连续漏服两日必须告知医生，切勿自行加倍",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "isosorbide_mononitrate",
+      "name": "单硝酸异山梨酯缓释片",
+      "brand": "依姆多",
+      "aliases": [
+        "单硝酸异山梨酯",
+        "欣康",
+        "异乐定"
+      ],
+      "category": "冠心病用药",
+      "class_name": "硝酸酯类",
+      "ingredients": [
+        "单硝酸异山梨酯"
+      ],
+      "usage": "口服，一次60mg（1片），一日1次，晨服，整片吞服",
+      "timing": "早晨固定时间服用",
+      "contraindications": [
+        "严重低血压",
+        "肥厚型梗阻性心肌病",
+        "青光眼慎用"
+      ],
+      "elderly_notes": "不可与西地那非（伟哥）同服——可致严重低血压；缓释片不可掰开嚼服；起床时动作缓慢防跌倒",
+      "common_effects": "头痛（常见，多为一过性）、低血压、心率加快",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "nitroglycerin",
+      "name": "硝酸甘油片",
+      "brand": "",
+      "aliases": [
+        "硝酸甘油"
+      ],
+      "category": "冠心病用药",
+      "class_name": "硝酸酯类（急救药）",
+      "ingredients": [
+        "硝酸甘油"
+      ],
+      "usage": "心绞痛发作时舌下含服0.5mg（1片），5分钟未缓解可再含1片，最多3片",
+      "timing": "急救用药：坐位舌下含服（勿吞服）",
+      "contraindications": [
+        "严重贫血",
+        "颅内压增高",
+        "与西地那非同服",
+        "严重低血压"
+      ],
+      "elderly_notes": "含服时取坐位防跌倒；连用3片不缓解立即拨打120（警惕心肌梗死）；药片舌下无烧灼感、无头胀可能已失效；开瓶后3-6个月更换；棕色瓶避光保存",
+      "common_effects": "头痛、头胀、面部潮红、心悸",
+      "missed_dose": "急救药无漏服概念，随身携带",
+      "store_note": "棕色玻璃瓶密封避光，不超过30℃；开瓶后3-6个月更换"
+    },
+    {
+      "id": "digoxin",
+      "name": "地高辛片",
+      "brand": "",
+      "aliases": [
+        "地高辛"
+      ],
+      "category": "心脏用药",
+      "class_name": "强心苷类",
+      "ingredients": [
+        "地高辛"
+      ],
+      "usage": "口服，一次0.125-0.25mg，一日1次，严格遵医嘱",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "预激综合征伴房颤",
+        "室性心动过速",
+        "肥厚型梗阻性心肌病",
+        "严重低钾血症"
+      ],
+      "elderly_notes": "治疗窗窄，老人极易中毒：出现食欲减退、恶心、视物发黄绿、看东西有重影、心率低于60次/分，立即就医；腹泻呕吐（丢钾）时风险增高；避免与布洛芬等NSAIDs长期同服",
+      "common_effects": "恶心、食欲减退、视觉异常（黄绿视）、心律失常",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "omeprazole",
+      "name": "奥美拉唑肠溶胶囊",
+      "brand": "洛赛克",
+      "aliases": [
+        "奥美拉唑",
+        "奥克"
+      ],
+      "category": "消化系统用药",
+      "class_name": "质子泵抑制剂（拉唑类）",
+      "ingredients": [
+        "奥美拉唑"
+      ],
+      "usage": "口服，一次20mg（1粒），一日1次，晨起吞服",
+      "timing": "早餐前半小时至一小时吞服（勿嚼碎）",
+      "contraindications": [
+        "对奥美拉唑过敏者"
+      ],
+      "elderly_notes": "长期使用（>3月）注意监测骨密度与血镁；与氯吡格雷同用会降低其疗效，可换泮托拉唑；不建议自行长期连续服用超过8周",
+      "common_effects": "头痛、腹泻、腹胀、恶心",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封避潮保存"
+    },
+    {
+      "id": "hydrotalcite",
+      "name": "铝碳酸镁咀嚼片",
+      "brand": "达喜",
+      "aliases": [
+        "铝碳酸镁"
+      ],
+      "category": "消化系统用药",
+      "class_name": "抗酸与胃黏膜保护剂",
+      "ingredients": [
+        "铝碳酸镁"
+      ],
+      "usage": "口服，一次0.5-1.0g（1-2片），一日3-4次，症状发作时嚼服",
+      "timing": "餐后1-2小时或睡前嚼服",
+      "contraindications": [
+        "严重肾功能不全",
+        "低磷血症"
+      ],
+      "elderly_notes": "与其他口服药间隔至少1-2小时服用（影响吸收）；长期大量使用注意铝蓄积（肾功能下降的老年人）",
+      "common_effects": "便秘、腹泻、大便次数增多",
+      "missed_dose": "按需服药，无固定补服要求",
+      "store_note": "常温密封防潮保存"
+    },
+    {
+      "id": "domperidone",
+      "name": "多潘立酮片",
+      "brand": "吗丁啉",
+      "aliases": [
+        "多潘立酮",
+        "快力"
+      ],
+      "category": "消化系统用药",
+      "class_name": "促胃肠动力药",
+      "ingredients": [
+        "多潘立酮"
+      ],
+      "usage": "口服，一次10mg（1片），一日3次",
+      "timing": "饭前15-30分钟服用",
+      "contraindications": [
+        "中重度肝功能不全",
+        "严重心律失常史",
+        "QT间期延长",
+        "心脏传导异常"
+      ],
+      "elderly_notes": "老年人心脏不良反应风险更高，应使用最低有效剂量、最短疗程；出现心悸、晕厥立即停药就医；不建议连续使用超过1周",
+      "common_effects": "口干、头痛、心律失常（罕见但老年人需警惕）",
+      "missed_dose": "饭前想起立即补服；餐后才想起则跳过，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "ibuprofen",
+      "name": "布洛芬缓释胶囊",
+      "brand": "芬必得",
+      "aliases": [
+        "布洛芬",
+        "缓士芬"
+      ],
+      "category": "解热镇痛药",
+      "class_name": "非甾体抗炎药（NSAIDs）",
+      "ingredients": [
+        "布洛芬"
+      ],
+      "usage": "口服，一次0.3g（1粒），一日2次（早晚各一次）",
+      "timing": "餐后服用，减少胃刺激",
+      "contraindications": [
+        "活动性消化道溃疡或出血",
+        "严重心功能不全",
+        "冠脉搭桥术围手术期",
+        "对阿司匹林过敏的哮喘患者"
+      ],
+      "elderly_notes": "老年人消化道出血风险高，尽量短程使用（退热不超过3天、止痛不超过5天）；与阿司匹林同服会削弱其心脏保护作用；高血压老人注意监测血压（可升高血压）；肾功能不全者慎用",
+      "common_effects": "胃部不适、恶心、头晕、血压升高",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "paracetamol",
+      "name": "对乙酰氨基酚片",
+      "brand": "必理通",
+      "aliases": [
+        "对乙酰氨基酚",
+        "扑热息痛",
+        "泰诺林"
+      ],
+      "category": "解热镇痛药",
+      "class_name": "解热镇痛药",
+      "ingredients": [
+        "对乙酰氨基酚"
+      ],
+      "usage": "口服，一次0.5g（1片），一日最多4次，间隔至少4-6小时",
+      "timing": "发热或疼痛时服用，餐前餐后均可",
+      "contraindications": [
+        "严重肝肾功能不全",
+        "对对乙酰氨基酚过敏"
+      ],
+      "elderly_notes": "一日总量不超过2g（4片）；多种感冒药（感冒灵、泰诺、白加黑等）均含此成分，同服会叠加过量——这是最常见的药物性肝损伤原因！服药期间严禁饮酒",
+      "common_effects": "偶见恶心、皮疹；过量致严重肝损伤",
+      "missed_dose": "按需服药，无补服要求，切勿超量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "ganmaoling",
+      "name": "感冒灵颗粒",
+      "brand": "999感冒灵",
+      "aliases": [
+        "感冒灵",
+        "三九感冒灵"
+      ],
+      "category": "感冒用药",
+      "class_name": "中西药复方感冒药",
+      "ingredients": [
+        "对乙酰氨基酚",
+        "马来酸氯苯那敏",
+        "咖啡因",
+        "三叉苦",
+        "金盏银盘"
+      ],
+      "usage": "开水冲服，一次1袋（10g），一日3次",
+      "timing": "饭后服用可减少胃部不适",
+      "contraindications": [
+        "严重肝肾功能不全"
+      ],
+      "elderly_notes": "内含对乙酰氨基酚——与必理通、泰诺等其他感冒退烧药同服会导致过量肝损伤！含氯苯那敏服后嗜睡，老人防跌倒；高血压、心脏病、青光眼、前列腺增生者慎用",
+      "common_effects": "嗜睡、口干、乏力",
+      "missed_dose": "当日想起且距下次4小时以上可补服；否则跳过，切勿双倍",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "ambroxol",
+      "name": "盐酸氨溴索口服液",
+      "brand": "沐舒坦",
+      "aliases": [
+        "氨溴索",
+        "贝莱"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "祛痰药",
+      "ingredients": [
+        "盐酸氨溴索"
+      ],
+      "usage": "口服，一次10ml，一日2-3次",
+      "timing": "餐后服用",
+      "contraindications": [
+        "对氨溴索过敏者",
+        "妊娠前3个月"
+      ],
+      "elderly_notes": "服药后多饮温水帮助稀释痰液；避免与强力镇咳药（如右美沙芬）同时使用（痰液难以咳出）",
+      "common_effects": "胃肠不适、口干",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存，开瓶后1个月内用完"
+    },
+    {
+      "id": "levothyroxine",
+      "name": "左甲状腺素钠片",
+      "brand": "优甲乐",
+      "aliases": [
+        "左甲状腺素",
+        "雷替斯",
+        "加衡"
+      ],
+      "category": "内分泌用药",
+      "class_name": "甲状腺激素",
+      "ingredients": [
+        "左甲状腺素钠"
+      ],
+      "usage": "口服，早餐前半小时空腹顿服，剂量遵医嘱（个体化）",
+      "timing": "每日早晨早餐前至少30分钟，空腹用白水送服",
+      "contraindications": [
+        "未治疗的肾上腺功能不全",
+        "急性心肌梗死急性期",
+        "甲状腺毒症"
+      ],
+      "elderly_notes": "与钙片（碳酸钙）、铁剂、奥美拉唑间隔至少4小时服用（影响吸收）；老年及心脏病患者从小剂量起始、缓慢加量（可诱发心绞痛、心律失常）；定期复查甲状腺功能调整剂量",
+      "common_effects": "剂量过大时：心悸、手抖、失眠、多汗",
+      "missed_dose": "当日想起在午餐前空腹补服；否则次日正常服用，切勿双倍剂量",
+      "store_note": "25℃以下密封避光保存"
+    },
+    {
+      "id": "calcium_d3",
+      "name": "碳酸钙D3片",
+      "brand": "钙尔奇D",
+      "aliases": [
+        "碳酸钙",
+        "钙尔奇",
+        "迪巧"
+      ],
+      "category": "骨健康用药",
+      "class_name": "钙与维生素D补充剂",
+      "ingredients": [
+        "碳酸钙",
+        "维生素D3"
+      ],
+      "usage": "口服，一次1片，一日1-2次",
+      "timing": "随餐或餐后服用（胃酸帮助下吸收更好）",
+      "contraindications": [
+        "高钙血症",
+        "高钙尿症",
+        "肾结石病史者慎用"
+      ],
+      "elderly_notes": "与左甲状腺素（优甲乐）、喹诺酮类抗生素间隔至少4小时；晚餐后服用者注意夜间口渴；长期补充者定期监测血钙与肾功能；便秘者多饮水、多纤维",
+      "common_effects": "便秘、腹胀、嗳气",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封防潮保存"
+    },
+    {
+      "id": "fufang_danshen",
+      "name": "复方丹参滴丸",
+      "brand": "天士力",
+      "aliases": [
+        "丹参滴丸",
+        "复方丹参"
+      ],
+      "category": "中成药",
+      "class_name": "活血化瘀类中成药",
+      "ingredients": [
+        "丹参",
+        "三七",
+        "冰片"
+      ],
+      "usage": "口服或舌下含服，一次10丸，一日3次",
+      "timing": "饭后服用；心胸闷痛发作时可舌下含服",
+      "contraindications": [
+        "孕妇慎用",
+        "对成分过敏者"
+      ],
+      "elderly_notes": "与华法林、阿司匹林等抗栓药同用可能增加出血风险，联用需医生评估并观察出血迹象；不能替代硝酸甘油的急救地位（胸痛持续不缓解立即就医）",
+      "common_effects": "胃肠不适；冰片性凉，脾胃虚寒者慎用",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "ginkgo",
+      "name": "银杏叶片",
+      "brand": "",
+      "aliases": [
+        "银杏叶提取物",
+        "金纳多",
+        "舒血宁"
+      ],
+      "category": "中成药",
+      "class_name": "活血化瘀类中成药",
+      "ingredients": [
+        "银杏叶提取物"
+      ],
+      "usage": "口服，一次1-2片，一日3次",
+      "timing": "饭后服用",
+      "contraindications": [
+        "出血性疾病活动期",
+        "孕妇慎用"
+      ],
+      "elderly_notes": "与阿司匹林、华法林、氯吡格雷等抗栓药同用增加出血风险；手术前1-2周需停用；个别出现头痛、胃肠不适",
+      "common_effects": "胃肠不适、头痛、头晕、过敏反应（罕见）",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "huoxiang",
+      "name": "藿香正气水",
+      "brand": "",
+      "aliases": [
+        "藿香正气",
+        "太极藿香正气液"
+      ],
+      "category": "中成药",
+      "class_name": "解表化湿类中成药",
+      "ingredients": [
+        "藿香",
+        "紫苏",
+        "白芷",
+        "乙醇（酒精）"
+      ],
+      "usage": "口服，一次5-10ml，一日2次，用时摇匀",
+      "timing": "饭后服用",
+      "contraindications": [
+        "对酒精过敏者",
+        "正在使用头孢类、甲硝唑等药物者（双硫仑样反应）"
+      ],
+      "elderly_notes": "含酒精40%-50%——与头孢类抗生素同服可致双硫仑样反应（面部潮红、心悸、呼吸困难甚至休克），用药前后7天禁同服！服后不得驾车；高血压、心脏病患者慎用；糖尿病患者选无糖剂型",
+      "common_effects": "口苦、辛辣感、轻度醉酒样反应",
+      "missed_dose": "按需服药，无固定补服要求",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "cefixime",
+      "name": "头孢克肟分散片",
+      "brand": "世福素",
+      "aliases": [
+        "头孢克肟"
+      ],
+      "category": "抗菌药",
+      "class_name": "第三代头孢菌素（处方药）",
+      "ingredients": [
+        "头孢克肟"
+      ],
+      "usage": "口服，一次50-100mg，一日2次，严格遵医嘱",
+      "timing": "餐前餐后均可",
+      "contraindications": [
+        "对头孢菌素类过敏者"
+      ],
+      "elderly_notes": "用药期间及停药后7天内严禁饮酒（含藿香正气水、酒心巧克力）——双硫仑样反应可危及生命；足量足疗程服用，不可好转就停（易复发耐药）；与华法林同用增强抗凝，需监测INR",
+      "common_effects": "腹泻、皮疹、胃肠不适",
+      "missed_dose": "想起时尽快补服；若接近下次服药时间则跳过，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "estazolam",
+      "name": "艾司唑仑片",
+      "brand": "舒乐安定",
+      "aliases": [
+        "艾司唑仑",
+        "舒乐安定"
+      ],
+      "category": "安眠药",
+      "class_name": "苯二氮卓类（二类精神药品，处方药）",
+      "ingredients": [
+        "艾司唑仑"
+      ],
+      "usage": "口服，睡前服1-2mg，遵医嘱（最低有效剂量）",
+      "timing": "睡前15-30分钟服用",
+      "contraindications": [
+        "重症肌无力",
+        "严重睡眠呼吸暂停综合征",
+        "急性闭角型青光眼"
+      ],
+      "elderly_notes": "老年人「宿醉效应」和夜间跌倒风险明显升高（起床夜尿时缓慢起身、开灯）；连续使用超过4周易产生依赖，停药需医生指导下逐渐减量；服药期间严禁饮酒；不可与抗过敏药同服加重嗜睡",
+      "common_effects": "日间嗜睡、头晕、记忆力减退、走路不稳",
+      "missed_dose": "半夜发现未服不可再补服（防次日过度镇静）；次日按医嘱正常服用",
+      "store_note": "常温密封避光保存，远离儿童"
+    },
+    {
+      "id": "montelukast",
+      "name": "孟鲁司特钠片",
+      "brand": "顺尔宁",
+      "aliases": [
+        "孟鲁司特"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "白三烯受体拮抗剂",
+      "ingredients": [
+        "孟鲁司特钠"
+      ],
+      "usage": "口服，一次10mg（1片），一日1次，睡前服用",
+      "timing": "每晚睡前服用",
+      "contraindications": [
+        "对孟鲁司特过敏者"
+      ],
+      "elderly_notes": "关注情绪变化（失眠、抑郁、易怒等神经精神事件，FDA黑框警示），出现及时告知医生；不用于哮喘急性发作的急救",
+      "common_effects": "头痛、胃肠不适、情绪变化（罕见但重要）",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封避光防潮保存"
+    },
+    {
+      "id": "repaglinide",
+      "name": "瑞格列奈片",
+      "brand": "诺和龙",
+      "aliases": [
+        "瑞格列奈"
+      ],
+      "category": "降糖药",
+      "class_name": "格列奈类促泌剂",
+      "ingredients": [
+        "瑞格列奈"
+      ],
+      "usage": "口服，主餐前15分钟内服用，剂量遵医嘱（起始0.5mg）",
+      "timing": "每次主餐前服用——「不吃饭不吃药」",
+      "contraindications": [
+        "1型糖尿病",
+        "严重肝肾功能不全",
+        "糖尿病酮症酸中毒"
+      ],
+      "elderly_notes": "「不吃饭不吃药」是本药最重要的原则（漏餐时服药易致低血糖）；与格列美脲同属促泌剂，联用低血糖风险叠加；随身携带糖果",
+      "common_effects": "低血糖（心慌、出汗、手抖）",
+      "missed_dose": "餐后才想起则跳过该次，下一餐前正常服用，切勿双倍剂量",
+      "store_note": "常温密封避光保存"
+    },
+    {
+      "id": "potassium_chloride",
+      "name": "氯化钾缓释片",
+      "brand": "补达秀",
+      "aliases": [
+        "氯化钾",
+        "缓释钾"
+      ],
+      "category": "电解质补充剂",
+      "class_name": "钾补充剂（处方药）",
+      "ingredients": [
+        "氯化钾"
+      ],
+      "usage": "口服，一次0.5-1g，一日2-3次，严格遵医嘱",
+      "timing": "餐后服用，减少胃刺激",
+      "contraindications": [
+        "高钾血症",
+        "严重肾功能不全",
+        "消化道溃疡梗阻"
+      ],
+      "elderly_notes": "与普利类、沙坦类降压药同用需警惕高钾血症（定期查血钾）；缓释片整片吞服不可嚼碎；出现明显肌无力、心悸立即就医",
+      "common_effects": "胃肠刺激、恶心、腹痛",
+      "missed_dose": "当日想起立即补服；次日正常服用，切勿双倍剂量",
+      "store_note": "常温密封保存"
+    },
+    {
+      "id": "hydrochlorothiazide",
+      "name": "氢氯噻嗪片",
+      "brand": "双氢克尿噻",
+      "aliases": [
+        "氢氯噻嗪",
+        "双克"
+      ],
+      "category": "降压药",
+      "class_name": "噻嗪类利尿剂",
+      "ingredients": [
+        "氢氯噻嗪"
+      ],
+      "usage": "口服，一次25mg（1片），一日1次",
+      "timing": "晨起服用，避免睡前服用以免夜尿",
+      "contraindications": [
+        "无尿者",
+        "磺胺类过敏者"
+      ],
+      "elderly_notes": "老年患者易出现低钾、低钠，长期服用需定期查血电解质；痛风患者慎用",
+      "common_effects": "低钾、低钠、血尿酸升高、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常，勿双倍",
+      "store_note": "遮光密封，干燥处保存"
+    },
+    {
+      "id": "indapamide",
+      "name": "吲达帕胺缓释片",
+      "brand": "钠催离",
+      "aliases": [
+        "吲达帕胺",
+        "寿比山"
+      ],
+      "category": "降压药",
+      "class_name": "噻嗪样利尿剂",
+      "ingredients": [
+        "吲达帕胺"
+      ],
+      "usage": "口服，一次1.5mg（1片），一日1次",
+      "timing": "晨起服用",
+      "contraindications": [
+        "严重肾功能不全",
+        "低钾血症",
+        "磺胺类过敏"
+      ],
+      "elderly_notes": "老年患者注意血钾监测；对血糖、血脂影响小，是老年单纯收缩期高血压常用选择",
+      "common_effects": "低钾、皮疹、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "irbesartan",
+      "name": "厄贝沙坦片",
+      "brand": "安博维",
+      "aliases": [
+        "厄贝沙坦",
+        "伊贝沙坦"
+      ],
+      "category": "降压药",
+      "class_name": "血管紧张素Ⅱ受体拮抗剂（沙坦类）",
+      "ingredients": [
+        "厄贝沙坦"
+      ],
+      "usage": "口服，一次150mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "妊娠期",
+        "双侧肾动脉狭窄",
+        "高钾血症"
+      ],
+      "elderly_notes": "老年患者起始可用半量；对干咳不耐受者较普利类更友好；定期查血钾和肾功能",
+      "common_effects": "头晕、高钾血症、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常，勿双倍",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "bisoprolol",
+      "name": "富马酸比索洛尔片",
+      "brand": "康忻",
+      "aliases": [
+        "比索洛尔",
+        "博苏"
+      ],
+      "category": "降压药",
+      "class_name": "选择性β1受体阻滞剂",
+      "ingredients": [
+        "比索洛尔"
+      ],
+      "usage": "口服，一次2.5~5mg（1片），一日1次",
+      "timing": "晨起服用",
+      "contraindications": [
+        "二度及以上房室传导阻滞",
+        "严重心动过缓",
+        "急性心衰",
+        "严重哮喘"
+      ],
+      "elderly_notes": "老年患者从低剂量起始，避免突然停药（防止反跳性心率增快）；慢阻肺患者慎用",
+      "common_effects": "心率减慢、乏力、肢端发冷",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "carvedilol",
+      "name": "卡维地洛片",
+      "brand": "金络",
+      "aliases": [
+        "卡维地洛"
+      ],
+      "category": "降压药",
+      "class_name": "αβ受体阻滞剂",
+      "ingredients": [
+        "卡维地洛"
+      ],
+      "usage": "口服，一次6.25~12.5mg，一日2次",
+      "timing": "随餐服用可减少体位性低血压",
+      "contraindications": [
+        "严重心动过缓",
+        "哮喘",
+        "失代偿性心衰"
+      ],
+      "elderly_notes": "起立动作宜缓慢，防止体位性低血压跌倒；从低剂量起逐步调整",
+      "common_effects": "头晕、体位性低血压、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "spironolactone",
+      "name": "螺内酯片",
+      "brand": "安体舒通",
+      "aliases": [
+        "螺内酯",
+        "安体舒通"
+      ],
+      "category": "降压药",
+      "class_name": "醛固酮拮抗剂",
+      "ingredients": [
+        "螺内酯"
+      ],
+      "usage": "口服，一次20mg（1片），一日1~2次",
+      "timing": "每日固定时间服用",
+      "contraindications": [
+        "高钾血症",
+        "严重肾功能不全",
+        "无尿"
+      ],
+      "elderly_notes": "必须监测血钾，避免与补钾剂或含钾高的食物大量同用；男性可致乳房胀痛",
+      "common_effects": "高钾血症、乳房胀痛、月经紊乱",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "gliclazide",
+      "name": "格列齐特缓释片",
+      "brand": "达美康",
+      "aliases": [
+        "格列齐特"
+      ],
+      "category": "降糖药",
+      "class_name": "磺脲类降糖药",
+      "ingredients": [
+        "格列齐特"
+      ],
+      "usage": "口服，一次30~60mg（1片），一日1次",
+      "timing": "早餐时随餐服用",
+      "contraindications": [
+        "1型糖尿病",
+        "糖尿病酮症酸中毒",
+        "严重肝肾功能不全",
+        "磺胺类过敏"
+      ],
+      "elderly_notes": "老年患者低血糖风险高，务必规律进餐；出现心慌、出冷汗、手抖立即进食糖分",
+      "common_effects": "低血糖、体重增加、胃肠道不适",
+      "missed_dose": "若临近下一餐则跳过本次，切勿两次剂量同服",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "sitagliptin",
+      "name": "磷酸西格列汀片",
+      "brand": "捷诺维",
+      "aliases": [
+        "西格列汀"
+      ],
+      "category": "降糖药",
+      "class_name": "DPP-4抑制剂",
+      "ingredients": [
+        "西格列汀"
+      ],
+      "usage": "口服，一次100mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "1型糖尿病",
+        "糖尿病酮症酸中毒"
+      ],
+      "elderly_notes": "低血糖风险低，对老年和肾功能减退者较安全；肾功能不全者需调整剂量",
+      "common_effects": "头痛、鼻咽炎、关节痛（罕见）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "empagliflozin",
+      "name": "恩格列净片",
+      "brand": "欧唐静",
+      "aliases": [
+        "恩格列净"
+      ],
+      "category": "降糖药",
+      "class_name": "SGLT2抑制剂",
+      "ingredients": [
+        "恩格列净"
+      ],
+      "usage": "口服，一次10mg（1片），一日1次",
+      "timing": "晨起服用",
+      "contraindications": [
+        "1型糖尿病",
+        "糖尿病酮症酸中毒",
+        "严重肾功能不全"
+      ],
+      "elderly_notes": "有减重和心肾保护作用；注意泌尿生殖道感染风险，保持会阴清洁、多饮水",
+      "common_effects": "泌尿生殖道感染、尿频、口渴",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "pioglitazone",
+      "name": "盐酸吡格列酮片",
+      "brand": "艾可拓",
+      "aliases": [
+        "吡格列酮"
+      ],
+      "category": "降糖药",
+      "class_name": "噻唑烷二酮类",
+      "ingredients": [
+        "吡格列酮"
+      ],
+      "usage": "口服，一次15~30mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "心功能不全（NYHA III/IV级）",
+        "活动性肝病"
+      ],
+      "elderly_notes": "可致水钠潴留、下肢水肿，心衰或浮肿患者慎用；起效较慢需数周",
+      "common_effects": "体重增加、水肿、骨折风险增加",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "rivaroxaban",
+      "name": "利伐沙班片",
+      "brand": "拜瑞妥",
+      "aliases": [
+        "利伐沙班"
+      ],
+      "category": "抗凝药",
+      "class_name": "新型口服抗凝药（Xa因子抑制剂）",
+      "ingredients": [
+        "利伐沙班"
+      ],
+      "usage": "口服，一次10~20mg（1片），一日1次",
+      "timing": "随餐服用（20mg需随餐）",
+      "contraindications": [
+        "活动性出血",
+        "严重肝病",
+        "妊娠期"
+      ],
+      "elderly_notes": "出血风险随年龄增加，勿与阿司匹林、布洛芬等随意联用；观察黑便、牙龈出血",
+      "common_effects": "出血、贫血、恶心",
+      "missed_dose": "当日想起立即补服；次日恢复正常，勿双倍",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "dabigatran",
+      "name": "达比加群酯胶囊",
+      "brand": "泰毕全",
+      "aliases": [
+        "达比加群",
+        "达比加群酯"
+      ],
+      "category": "抗凝药",
+      "class_name": "新型口服抗凝药（凝血酶抑制剂）",
+      "ingredients": [
+        "达比加群酯"
+      ],
+      "usage": "口服，一次110~150mg（1粒），一日2次",
+      "timing": "随餐服用，整粒吞服勿掰开",
+      "contraindications": [
+        "活动性出血",
+        "严重肾功能不全",
+        "机械心脏瓣膜"
+      ],
+      "elderly_notes": "胶囊不可拆开服用；老年和肾功能减退者需调整剂量并定期查肾功能",
+      "common_effects": "出血、消化不良、胃灼热",
+      "missed_dose": "若距下次服药不足6小时则跳过，切勿双倍",
+      "store_note": "原包装密封，避免潮湿"
+    },
+    {
+      "id": "ticagrelor",
+      "name": "替格瑞洛片",
+      "brand": "倍林达",
+      "aliases": [
+        "替格瑞洛"
+      ],
+      "category": "抗血小板药",
+      "class_name": "P2Y12受体拮抗剂",
+      "ingredients": [
+        "替格瑞洛"
+      ],
+      "usage": "口服，一次90mg（1片），一日2次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "活动性出血",
+        "颅内出血史"
+      ],
+      "elderly_notes": "多用于心梗/支架术后，需与阿司匹林联合（遵医嘱）；出现气短、出血及时就医",
+      "common_effects": "出血、呼吸困难、瘀斑",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "ezetimibe",
+      "name": "依折麦布片",
+      "brand": "益适纯",
+      "aliases": [
+        "依折麦布"
+      ],
+      "category": "调脂药",
+      "class_name": "胆固醇吸收抑制剂",
+      "ingredients": [
+        "依折麦布"
+      ],
+      "usage": "口服，一次10mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "活动性肝病",
+        "不明原因转氨酶持续升高"
+      ],
+      "elderly_notes": "与他汀联用可进一步降低低密度脂蛋白；单独或联合使用均安全",
+      "common_effects": "腹泻、腹痛、肌痛（罕见）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "fenofibrate",
+      "name": "非诺贝特胶囊",
+      "brand": "力平之",
+      "aliases": [
+        "非诺贝特"
+      ],
+      "category": "调脂药",
+      "class_name": "贝特类降脂药",
+      "ingredients": [
+        "非诺贝特"
+      ],
+      "usage": "口服，一次200mg（1粒），一日1次",
+      "timing": "随餐服用，利于吸收",
+      "contraindications": [
+        "严重肝肾功能不全",
+        "胆囊疾病",
+        "哺乳期"
+      ],
+      "elderly_notes": "主要降甘油三酯；与他汀联用增加肌病风险，出现肌肉酸痛、无力及时就医",
+      "common_effects": "胃肠道不适、转氨酶升高、肌痛",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "furosemide",
+      "name": "呋塞米片",
+      "brand": "速尿",
+      "aliases": [
+        "呋塞米",
+        "速尿片"
+      ],
+      "category": "利尿剂",
+      "class_name": "袢利尿剂",
+      "ingredients": [
+        "呋塞米"
+      ],
+      "usage": "口服，一次20~40mg（1片），一日1次",
+      "timing": "晨起服用，避免夜间排尿",
+      "contraindications": [
+        "无尿",
+        "严重电解质紊乱"
+      ],
+      "elderly_notes": "易致低钾、低血压，长期服用需监测电解质和肾功能；起立宜缓慢",
+      "common_effects": "低钾、低钠、体位性低血压、耳鸣（大剂量）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "amiodarone",
+      "name": "盐酸胺碘酮片",
+      "brand": "可达龙",
+      "aliases": [
+        "胺碘酮"
+      ],
+      "category": "抗心律失常药",
+      "class_name": "III类抗心律失常药",
+      "ingredients": [
+        "胺碘酮"
+      ],
+      "usage": "口服，遵医嘱，通常负荷量后维持一次200mg一日1次",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "严重窦性心动过缓",
+        "二度及以上房室传导阻滞",
+        "甲状腺功能异常"
+      ],
+      "elderly_notes": "半衰期长，需长期监测甲状腺、肝肺功能和心电图；与其他多种药物有相互作用",
+      "common_effects": "甲状腺功能异常、肺毒性、角膜色素沉着、光敏",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "trimetazidine",
+      "name": "盐酸曲美他嗪片",
+      "brand": "万爽力",
+      "aliases": [
+        "曲美他嗪"
+      ],
+      "category": "冠心病用药",
+      "class_name": "心肌代谢调节药",
+      "ingredients": [
+        "曲美他嗪"
+      ],
+      "usage": "口服，一次20mg（1片），一日3次",
+      "timing": "三餐时服用",
+      "contraindications": [
+        "帕金森病",
+        "严重肾功能不全"
+      ],
+      "elderly_notes": "可改善心肌代谢、缓解心绞痛；老年患者注意监测神经系统症状",
+      "common_effects": "头晕、恶心、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "nimodipine",
+      "name": "尼莫地平片",
+      "brand": "尼膜同",
+      "aliases": [
+        "尼莫地平"
+      ],
+      "category": "脑血管药",
+      "class_name": "二氢吡啶类钙拮抗剂",
+      "ingredients": [
+        "尼莫地平"
+      ],
+      "usage": "口服，一次30mg（1片），一日3次",
+      "timing": "三餐时服用，脑外伤/蛛网膜下腔出血按医嘱",
+      "contraindications": [
+        "严重低血压",
+        "急性心肌梗死"
+      ],
+      "elderly_notes": "主要用于改善脑血管痉挛和认知；降压作用弱，勿当普通降压药",
+      "common_effects": "头痛、面部潮红、低血压",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "betahistine",
+      "name": "甲磺酸倍他司汀片",
+      "brand": "敏使朗",
+      "aliases": [
+        "倍他司汀"
+      ],
+      "category": "眩晕用药",
+      "class_name": "组胺类药物",
+      "ingredients": [
+        "倍他司汀"
+      ],
+      "usage": "口服，一次6~12mg（1片），一日3次",
+      "timing": "餐后服用减少胃部不适",
+      "contraindications": [
+        "嗜铬细胞瘤",
+        "活动性消化性溃疡（慎用）"
+      ],
+      "elderly_notes": "改善内耳微循环，用于眩晕、耳鸣；消化性溃疡及哮喘患者慎用",
+      "common_effects": "胃部不适、恶心、皮疹",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "salbutamol",
+      "name": "硫酸沙丁胺醇气雾剂",
+      "brand": "万托林",
+      "aliases": [
+        "沙丁胺醇",
+        "万托林"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "短效β2受体激动剂",
+      "ingredients": [
+        "沙丁胺醇"
+      ],
+      "usage": "喷雾吸入，一次1~2揿，必要时可每4~6小时重复",
+      "timing": "按需使用，急性喘憋时立即吸入",
+      "contraindications": [
+        "对本品过敏"
+      ],
+      "elderly_notes": "老年患者注意心率增快、手抖；如使用频率明显增加提示病情失控需就医",
+      "common_effects": "心悸、手抖、头痛",
+      "missed_dose": "按需使用，无需常规补",
+      "store_note": "避光、避热保存，勿刺破或焚烧罐体"
+    },
+    {
+      "id": "budesonide_formoterol",
+      "name": "布地奈德福莫特罗吸入粉雾剂",
+      "brand": "信必可都保",
+      "aliases": [
+        "信必可"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "吸入糖皮质激素+长效β2激动剂",
+      "ingredients": [
+        "布地奈德",
+        "福莫特罗"
+      ],
+      "usage": "吸入，一次1吸，一日2次",
+      "timing": "每日固定早晚各一次，吸后漱口",
+      "contraindications": [
+        "对成分过敏"
+      ],
+      "elderly_notes": "为哮喘/慢阻肺长期控制用药，需规律使用；吸完务必漱口预防口腔真菌感染",
+      "common_effects": "咽部不适、声音嘶哑、心悸",
+      "missed_dose": "当日想起立即补吸；次日恢复正常",
+      "store_note": "密封防潮保存"
+    },
+    {
+      "id": "tiotropium",
+      "name": "噻托溴铵吸入粉雾剂",
+      "brand": "思力华",
+      "aliases": [
+        "噻托溴铵"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "长效抗胆碱能药物（LAMA）",
+      "ingredients": [
+        "噻托溴铵"
+      ],
+      "usage": "吸入，一次1粒胶囊，一日1次",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "对阿托品类过敏"
+      ],
+      "elderly_notes": "慢阻肺一线长期用药；胶囊不可口服；用药后漱口",
+      "common_effects": "口干、便秘、咽干",
+      "missed_dose": "当日想起立即补吸；次日恢复正常",
+      "store_note": "密封防潮保存"
+    },
+    {
+      "id": "acetylcysteine",
+      "name": "乙酰半胱氨酸泡腾片",
+      "brand": "富露施",
+      "aliases": [
+        "乙酰半胱氨酸"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "黏液溶解剂",
+      "ingredients": [
+        "乙酰半胱氨酸"
+      ],
+      "usage": "口服，一次600mg（1片），一日1次",
+      "timing": "溶于温水后服用，餐后",
+      "contraindications": [
+        "严重哮喘（慎用）",
+        "活动性消化性溃疡（慎用）"
+      ],
+      "elderly_notes": "稀释痰液、促进排痰；泡腾片必须溶于水后服用，不可直接吞服",
+      "common_effects": "恶心、呕吐、口腔异味",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "dextromethorphan",
+      "name": "氢溴酸右美沙芬片",
+      "brand": "美沙芬",
+      "aliases": [
+        "右美沙芬"
+      ],
+      "category": "呼吸系统用药",
+      "class_name": "中枢性镇咳药",
+      "ingredients": [
+        "右美沙芬"
+      ],
+      "usage": "口服，一次15~30mg（1片），一日3~4次",
+      "timing": "咳嗽明显时服用",
+      "contraindications": [
+        "痰多者慎用",
+        "正在使用单胺氧化酶抑制剂者"
+      ],
+      "elderly_notes": "仅用于干咳，痰多者镇咳会妨碍排痰；过量可致嗜睡、头晕",
+      "common_effects": "头晕、嗜睡、恶心",
+      "missed_dose": "按需使用，无需常规补",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "esomeprazole",
+      "name": "埃索美拉唑镁肠溶片",
+      "brand": "耐信",
+      "aliases": [
+        "埃索美拉唑"
+      ],
+      "category": "消化系统用药",
+      "class_name": "质子泵抑制剂",
+      "ingredients": [
+        "埃索美拉唑"
+      ],
+      "usage": "口服，一次20~40mg（1片），一日1次",
+      "timing": "晨起空腹或餐前1小时整片吞服",
+      "contraindications": [
+        "对苯并咪唑类过敏"
+      ],
+      "elderly_notes": "长期大剂量使用可增加骨折和低镁血症风险；肠溶片不可嚼碎",
+      "common_effects": "头痛、腹泻、恶心",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封，防潮保存"
+    },
+    {
+      "id": "mosapride",
+      "name": "枸橼酸莫沙必利片",
+      "brand": "加斯清",
+      "aliases": [
+        "莫沙必利"
+      ],
+      "category": "消化系统用药",
+      "class_name": "促胃肠动力药",
+      "ingredients": [
+        "莫沙必利"
+      ],
+      "usage": "口服，一次5mg（1片），一日3次",
+      "timing": "餐前服用",
+      "contraindications": [
+        "胃肠道出血、穿孔",
+        "肠梗阻"
+      ],
+      "elderly_notes": "改善腹胀、胃食管反流；心脏安全性较好",
+      "common_effects": "腹泻、腹痛、口干",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "lactulose",
+      "name": "乳果糖口服溶液",
+      "brand": "杜密克",
+      "aliases": [
+        "乳果糖"
+      ],
+      "category": "消化系统用药",
+      "class_name": "渗透性缓泻药",
+      "ingredients": [
+        "乳果糖"
+      ],
+      "usage": "口服，一次15~30ml，一日1~2次",
+      "timing": "晨起或睡前服用",
+      "contraindications": [
+        "肠梗阻",
+        "半乳糖不耐受"
+      ],
+      "elderly_notes": "治疗便秘较安全，不易依赖；初始可有腹胀、排气增多",
+      "common_effects": "腹胀、腹泻、肠鸣音",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "montmorillonite",
+      "name": "蒙脱石散",
+      "brand": "思密达",
+      "aliases": [
+        "蒙脱石"
+      ],
+      "category": "消化系统用药",
+      "class_name": "肠黏膜保护剂",
+      "ingredients": [
+        "蒙脱石"
+      ],
+      "usage": "口服，一次1袋（3g），一日3次",
+      "timing": "餐前服用，溶于温水搅匀后服用",
+      "contraindications": [
+        "肠梗阻"
+      ],
+      "elderly_notes": "急性腹泻对症用药；与其他口服药需间隔2小时以上，以免影响吸收",
+      "common_effects": "便秘（大剂量）",
+      "missed_dose": "按需使用，无需常规补",
+      "store_note": "密封防潮保存"
+    },
+    {
+      "id": "celecoxib",
+      "name": "塞来昔布胶囊",
+      "brand": "西乐葆",
+      "aliases": [
+        "塞来昔布"
+      ],
+      "category": "解热镇痛药",
+      "class_name": "COX-2选择性抑制剂",
+      "ingredients": [
+        "塞来昔布"
+      ],
+      "usage": "口服，一次200mg（1粒），一日1~2次",
+      "timing": "随餐或餐后服用",
+      "contraindications": [
+        "磺胺类过敏",
+        "冠脉搭桥围手术期",
+        "活动性消化道出血"
+      ],
+      "elderly_notes": "较传统NSAID胃肠损伤小，但仍有一定心血管风险，心脑血管疾病者慎用",
+      "common_effects": "消化不良、水肿、高血压加重",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "diclofenac",
+      "name": "双氯芬酸钠缓释片",
+      "brand": "扶他林",
+      "aliases": [
+        "双氯芬酸",
+        "扶他林"
+      ],
+      "category": "解热镇痛药",
+      "class_name": "非甾体抗炎药（NSAID）",
+      "ingredients": [
+        "双氯芬酸"
+      ],
+      "usage": "口服，一次75mg（1片），一日1次",
+      "timing": "随餐服用",
+      "contraindications": [
+        "活动性消化道溃疡/出血",
+        "严重心肝肾功能不全"
+      ],
+      "elderly_notes": "胃肠道和心血管风险较高，老年患者尽量短期、低剂量使用",
+      "common_effects": "胃痛、恶心、头晕、水肿",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "allopurinol",
+      "name": "别嘌醇片",
+      "brand": "痛风利仙",
+      "aliases": [
+        "别嘌醇",
+        "别嘌呤醇"
+      ],
+      "category": "代谢用药",
+      "class_name": "黄嘌呤氧化酶抑制剂",
+      "ingredients": [
+        "别嘌醇"
+      ],
+      "usage": "口服，一次100mg（1片），一日1次起",
+      "timing": "餐后服用，遵医嘱调整",
+      "contraindications": [
+        "对本品过敏",
+        "严重肝肾功能不全（慎用）"
+      ],
+      "elderly_notes": "用于降尿酸；少数人出现严重皮肤过敏（尤其肾功能不全者），出现皮疹立即停药就医",
+      "common_effects": "皮疹、恶心、肝功能异常",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "febuxostat",
+      "name": "非布司他片",
+      "brand": "优立通",
+      "aliases": [
+        "非布司他"
+      ],
+      "category": "代谢用药",
+      "class_name": "黄嘌呤氧化酶抑制剂",
+      "ingredients": [
+        "非布司他"
+      ],
+      "usage": "口服，一次40mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "正在使用硫唑嘌呤/巯嘌呤者"
+      ],
+      "elderly_notes": "降尿酸疗效强；心血管疾病患者需谨慎，遵医嘱评估",
+      "common_effects": "肝功能异常、恶心、关节痛（初期痛风发作）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "methimazole",
+      "name": "甲巯咪唑片",
+      "brand": "赛治",
+      "aliases": [
+        "甲巯咪唑",
+        "他巴唑"
+      ],
+      "category": "内分泌用药",
+      "class_name": "抗甲状腺药物",
+      "ingredients": [
+        "甲巯咪唑"
+      ],
+      "usage": "口服，一次10mg（1片），一日1~3次，遵医嘱",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "严重肝功能异常",
+        "粒细胞缺乏"
+      ],
+      "elderly_notes": "治疗甲亢；最需警惕粒细胞缺乏，出现发热、咽痛立即停药查血常规",
+      "common_effects": "皮疹、肝功能异常、粒细胞减少",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "sildenafil",
+      "name": "枸橼酸西地那非片",
+      "brand": "万艾可",
+      "aliases": [
+        "西地那非",
+        "万艾可"
+      ],
+      "category": "泌尿系统用药",
+      "class_name": "磷酸二酯酶5抑制剂",
+      "ingredients": [
+        "西地那非"
+      ],
+      "usage": "口服，一次25~50mg，性活动前约1小时按需服用",
+      "timing": "按需服用，每日最多1次",
+      "contraindications": [
+        "正在服用硝酸酯类药物（硝酸甘油、单硝酸异山梨酯等）者绝对禁用",
+        "严重心血管疾病"
+      ],
+      "elderly_notes": "老年男性勃起功能障碍用药；与硝酸酯类合用可致致命性低血压，绝对禁止；心绞痛、心梗患者需医生评估",
+      "common_effects": "头痛、面部潮红、消化不良、视觉异常",
+      "missed_dose": "按需使用，无需常规补",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "tamsulosin",
+      "name": "盐酸坦索罗辛缓释胶囊",
+      "brand": "哈乐",
+      "aliases": [
+        "坦索罗辛"
+      ],
+      "category": "泌尿系统用药",
+      "class_name": "α1受体阻滞剂",
+      "ingredients": [
+        "坦索罗辛"
+      ],
+      "usage": "口服，一次0.2mg（1粒），一日1次",
+      "timing": "睡前服用（减少体位性低血压）",
+      "contraindications": [
+        "体位性低血压者慎用"
+      ],
+      "elderly_notes": "改善前列腺增生排尿困难；与降压药同用可能加重体位性低血压，起立宜缓",
+      "common_effects": "头晕、体位性低血压、射精异常",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "finasteride",
+      "name": "非那雄胺片",
+      "brand": "保列治",
+      "aliases": [
+        "非那雄胺"
+      ],
+      "category": "泌尿系统用药",
+      "class_name": "5α还原酶抑制剂",
+      "ingredients": [
+        "非那雄胺"
+      ],
+      "usage": "口服，一次5mg（1片），一日1次",
+      "timing": "每日固定时间，饭前饭后均可",
+      "contraindications": [
+        "妇女及儿童",
+        "对本品过敏"
+      ],
+      "elderly_notes": "缩小前列腺体积，起效较慢需3~6个月；可能影响前列腺特异抗原（PSA）检测值",
+      "common_effects": "性欲减退、乳房胀痛",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "amoxicillin",
+      "name": "阿莫西林胶囊",
+      "brand": "阿莫仙",
+      "aliases": [
+        "阿莫西林"
+      ],
+      "category": "抗菌药",
+      "class_name": "青霉素类抗生素",
+      "ingredients": [
+        "阿莫西林"
+      ],
+      "usage": "口服，一次0.5g（2粒），每6~8小时一次",
+      "timing": "按疗程服用，症状消失后继续服满疗程",
+      "contraindications": [
+        "青霉素过敏者"
+      ],
+      "elderly_notes": "使用前需确认无青霉素过敏史；肾功能减退者需调整剂量",
+      "common_effects": "皮疹、腹泻、恶心",
+      "missed_dose": "想起立即补服；若临近下次则跳过，勿双倍",
+      "store_note": "密封防潮保存"
+    },
+    {
+      "id": "levofloxacin",
+      "name": "左氧氟沙星片",
+      "brand": "可乐必妥",
+      "aliases": [
+        "左氧氟沙星"
+      ],
+      "category": "抗菌药",
+      "class_name": "喹诺酮类抗生素",
+      "ingredients": [
+        "左氧氟沙星"
+      ],
+      "usage": "口服，一次0.5g（1片），一日1次",
+      "timing": "每日固定时间，避免与含铝镁药物同服",
+      "contraindications": [
+        "喹诺酮类过敏",
+        "18岁以下",
+        "妊娠期"
+      ],
+      "elderly_notes": "老年患者肌腱炎/肌腱断裂风险增加；与降糖药同用注意低血糖；肾功能减退需调整剂量",
+      "common_effects": "恶心、失眠、头晕、光敏",
+      "missed_dose": "想起立即补服；若临近下次则跳过",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "azithromycin",
+      "name": "阿奇霉素片",
+      "brand": "希舒美",
+      "aliases": [
+        "阿奇霉素"
+      ],
+      "category": "抗菌药",
+      "class_name": "大环内酯类抗生素",
+      "ingredients": [
+        "阿奇霉素"
+      ],
+      "usage": "口服，一次0.25~0.5g，一日1次，连用3~5天",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "大环内酯类过敏",
+        "严重肝病"
+      ],
+      "elderly_notes": "可致QT间期延长，与其他影响心脏节律药物联用需谨慎；肝功能减退者慎用",
+      "common_effects": "腹泻、恶心、腹痛",
+      "missed_dose": "想起立即补服；若临近下次则跳过",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "mecobalamin",
+      "name": "甲钴胺片",
+      "brand": "弥可保",
+      "aliases": [
+        "甲钴胺",
+        "弥可保"
+      ],
+      "category": "维生素类",
+      "class_name": "维生素B12衍生物",
+      "ingredients": [
+        "甲钴胺"
+      ],
+      "usage": "口服，一次0.5mg（1片），一日3次",
+      "timing": "饭后服用",
+      "contraindications": [
+        "对本品过敏"
+      ],
+      "elderly_notes": "营养神经，用于周围神经病变；安全性高",
+      "common_effects": "食欲不振、恶心（少见）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "folic_acid",
+      "name": "叶酸片",
+      "brand": "斯利安",
+      "aliases": [
+        "叶酸"
+      ],
+      "category": "维生素类",
+      "class_name": "B族维生素",
+      "ingredients": [
+        "叶酸"
+      ],
+      "usage": "口服，一次5mg（1片），一日1~3次",
+      "timing": "饭后服用",
+      "contraindications": [
+        "对本品过敏"
+      ],
+      "elderly_notes": "常用于同型半胱氨酸升高、贫血辅助；安全性高",
+      "common_effects": "皮疹（少见）",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "zolpidem",
+      "name": "酒石酸唑吡坦片",
+      "brand": "思诺思",
+      "aliases": [
+        "唑吡坦"
+      ],
+      "category": "安眠药",
+      "class_name": "非苯二氮䓬类镇静安眠药",
+      "ingredients": [
+        "唑吡坦"
+      ],
+      "usage": "口服，睡前一次5~10mg（1片）",
+      "timing": "临睡前服用，服药后立即就寝",
+      "contraindications": [
+        "严重呼吸功能不全",
+        "重症肌无力"
+      ],
+      "elderly_notes": "老年患者建议5mg起始；次日晨起可能出现困倦、共济失调，防跌倒；避免与酒精同服",
+      "common_effects": "次日嗜睡、头晕、梦游（罕见）",
+      "missed_dose": "若已到次日则跳过，勿白天补服",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "donepezil",
+      "name": "盐酸多奈哌齐片",
+      "brand": "安理申",
+      "aliases": [
+        "多奈哌齐"
+      ],
+      "category": "神经系统用药",
+      "class_name": "胆碱酯酶抑制剂",
+      "ingredients": [
+        "多奈哌齐"
+      ],
+      "usage": "口服，一次5mg（1片），一日1次",
+      "timing": "睡前服用（减轻恶心）",
+      "contraindications": [
+        "对本品过敏"
+      ],
+      "elderly_notes": "用于阿尔茨海默病认知改善；可能致心动过缓，有心脏传导问题者慎用",
+      "common_effects": "恶心、腹泻、失眠、食欲减退",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "密封保存"
+    },
+    {
+      "id": "escitalopram",
+      "name": "草酸艾司西酞普兰片",
+      "brand": "来士普",
+      "aliases": [
+        "艾司西酞普兰"
+      ],
+      "category": "神经系统用药",
+      "class_name": "选择性5-HT再摄取抑制剂（SSRI）",
+      "ingredients": [
+        "艾司西酞普兰"
+      ],
+      "usage": "口服，一次10mg（1片），一日1次",
+      "timing": "每日固定时间，晨起或睡前",
+      "contraindications": [
+        "与单胺氧化酶抑制剂合用"
+      ],
+      "elderly_notes": "抗抑郁/焦虑；起效需1~2周，勿擅自停药；与其他影响出血药物联用需谨慎",
+      "common_effects": "恶心、失眠、性功能障碍、乏力",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    },
+    {
+      "id": "sertraline",
+      "name": "盐酸舍曲林片",
+      "brand": "左洛复",
+      "aliases": [
+        "舍曲林"
+      ],
+      "category": "神经系统用药",
+      "class_name": "选择性5-HT再摄取抑制剂（SSRI）",
+      "ingredients": [
+        "舍曲林"
+      ],
+      "usage": "口服，一次50mg（1片），一日1次",
+      "timing": "每日固定时间",
+      "contraindications": [
+        "与单胺氧化酶抑制剂合用"
+      ],
+      "elderly_notes": "抗抑郁/焦虑；可能增加出血风险（尤其联用阿司匹林、华法林时）；勿突然停药",
+      "common_effects": "恶心、腹泻、失眠、多汗",
+      "missed_dose": "当日想起立即补服；次日恢复正常",
+      "store_note": "遮光密封保存"
+    }
+  ]
+}
