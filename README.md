@@ -5,6 +5,24 @@
 
 ---
 
+## 界面预览
+
+| 首页 | 拍照识药 | 说明书解读 |
+|:---:|:---:|:---:|
+| ![](docs/screenshots/01-home.png) | ![](docs/screenshots/02-recognize.png) | ![](docs/screenshots/03-instruction.png) |
+
+| 用药冲突检测 | 今日用药 | 用药问答 |
+|:---:|:---:|:---:|
+| ![](docs/screenshots/04-box.png) | ![](docs/screenshots/05-schedule.png) | ![](docs/screenshots/06-chat.png) |
+
+| 家属守护 | 老人档案 | 算法仪表盘 |
+|:---:|:---:|:---:|
+| ![](docs/screenshots/07-family.png) | ![](docs/screenshots/08-elders.png) | ![](docs/screenshots/09-dashboard.png) |
+
+> 截图由无头浏览器从实际运行界面直接抓取，未经修饰。
+
+---
+
 ## 一、怎么用（最简单）
 
 ### 双击桌面图标
@@ -200,3 +218,8 @@ cd backend
 本项目为**用药提醒与知识参考**工具，输出内容不构成医疗建议，不能替代医嘱。
 药品与相互作用数据为人工整理的演示数据，实际用药请遵医嘱。
 
+---
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
