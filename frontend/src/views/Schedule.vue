@@ -1,519 +1,175 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { todaySchedule, checkin, deletePlan, searchDrugs, createPlan } from '@/api'
+import api, { todaySchedule, checkin, deletePlan, notifyError } from '@/api'
 import { speak } from '@/utils/speech'
-import { getCurrentElder } from '@/utils/elder'
+import { states, getCurrentElder } from '@/utils/elder'
+import PlanEditor from '@/components/PlanEditor.vue'
 
-const router = useRouter()
-const schedule = ref(null)
-const loading = ref(true)
-const loadError = ref(false)
-/** 当前老人（多老人支持）：所有计划/打卡/删除都记在这位老人名下 */
-const elder = ref(getCurrentElder())
-
-// ---- 手动加药（不依赖拍照识别，作为演示保底）----
-const showAdd = ref(false)
-const addQuery = ref('')
-const addResults = ref([])
-const addSearching = ref(false)
-const selectedDrug = ref(null)
-const selectedTimes = ref(['08:00'])
-const saving = ref(false)
-const TIME_OPTIONS = ['08:00', '12:00', '18:00', '20:00']
-
-const stateInfo = {
-  taken: { text: '已服用', cls: 'tl-taken', icon: 'CircleCheckFilled' },
-  due: { text: '该吃了', cls: 'tl-due', icon: 'BellFilled' },
-  upcoming: { text: '待服用', cls: 'tl-upcoming', icon: 'Clock' },
-}
-
-async function refresh() {
-  elder.value = getCurrentElder()   // 从「老人档案」页切换回来后立即生效
-  loading.value = true
-  loadError.value = false
-  try {
-    const { data } = await todaySchedule(elder.value.user_id)
-    schedule.value = data
-  } catch (e) {
-    loadError.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-async function doCheckin(item) {
-  try {
-    const { data } = await checkin(item.plan_id, item.time_point, elder.value.user_id)
-    if (data.success) {
-      ElMessage.success('打卡成功，记得把药放回原处')
-      speak(`${item.drug_name}，打卡成功`)
-      refresh()
-    } else {
-      ElMessage.info(data.message)
-    }
-  } catch (e) {
-    ElMessage.error('打卡失败')
-  }
-}
-
-/**
- * 删除一条用药计划。
- * 注意：后端是「按计划」软删除（active=0），而一个计划可能含多个服药时段，
- * 所以删任一时段会连同该药的其他时段一起删掉——提示里要说清楚。
- */
-async function doDelete(item) {
-  const samePlan = schedule.value
-    ? schedule.value.timeline.filter((t) => t.plan_id === item.plan_id)
-    : []
-  const extra = samePlan.length > 1
-    ? `（这种药共 ${samePlan.length} 个时段，会一起删除）`
-    : ''
-
-  try {
-    await ElMessageBox.confirm(
-      `确定要删除「${item.drug_name}」${item.time_point} 这条用药安排吗？${extra}`,
-      '删除确认',
-      {
-        confirmButtonText: '确定删除',
-        cancelButtonText: '取消',
-        type: 'warning',
-        confirmButtonClass: 'el-button--danger',
-      }
-    )
-  } catch (e) {
-    return // 用户点了取消
-  }
-
-  try {
-    await deletePlan(item.plan_id, elder.value.user_id)
-    ElMessage.success('已删除')
-    speak(`已删除${item.drug_name}的用药安排`)
-    refresh()
-  } catch (e) {
-    ElMessage.error('删除失败，请确认后端服务已启动')
-  }
-}
-
-// ---- 手动加药：搜索药品 → 选时段 → 加入 ----
-
-function openAdd() {
-  showAdd.value = true
-  selectedDrug.value = null
-  selectedTimes.value = ['08:00']
-  if (addResults.value.length === 0) doAddSearch()
-}
-
-async function doAddSearch() {
-  addSearching.value = true
-  try {
-    const { data } = await searchDrugs(addQuery.value)
-    addResults.value = data.drugs || []
-  } catch (e) {
-    ElMessage.error('搜索失败，请确认后端服务已启动')
-  } finally {
-    addSearching.value = false
-  }
-}
-
-function pickDrug(d) {
-  selectedDrug.value = d
-  // 按说明书自动预选时段，与「拍照识药」页的规则保持一致
-  const text = `${d.timing || ''}${d.usage || ''}`
-  selectedTimes.value = text.includes('2次') ? ['08:00', '20:00'] : ['08:00']
-}
-
-function toggleTime(t) {
-  const i = selectedTimes.value.indexOf(t)
-  if (i >= 0) selectedTimes.value.splice(i, 1)
-  else selectedTimes.value.push(t)
-}
-
-async function confirmAdd() {
-  if (!selectedDrug.value) {
-    ElMessage.warning('请先选一种药')
-    return
-  }
-  if (selectedTimes.value.length === 0) {
-    ElMessage.warning('请至少选一个服药时间')
-    return
-  }
-  saving.value = true
-  try {
-    const d = selectedDrug.value
-    await createPlan({
-      elder_id: elder.value.user_id,
-      drug_id: d.id,
-      drug_name: d.name + (d.brand ? `（${d.brand}）` : ''),
-      dose: d.usage || '',
-      time_points: [...selectedTimes.value].sort(),
-      note: d.elderly_notes || '',
-    })
-    ElMessage.success('已加入今日用药')
-    speak(`已加入${d.name}的用药提醒`)
-    showAdd.value = false
-    refresh()
-  } catch (e) {
-    ElMessage.error('加入失败')
-  } finally {
-    saving.value = false
-  }
-}
-
-function announce() {
-  if (!schedule.value) return
-  const due = schedule.value.timeline.filter((t) => t.state === 'due')
-  const text = due.length > 0
-    ? `您现在有${due.length}次药该吃了：${due.map((d) => d.drug_name).join('、')}。请按时服用。`
-    : `今天共${schedule.value.total}次药，已完成${schedule.value.taken}次。`
-  speak(text)
-}
-
-/** 环形颜色：全完成走安全绿，未完成走警示红（均为令牌，保证对比度达标） */
-const ringColor = computed(() =>
-  schedule.value && schedule.value.adherence === 100
-    ? getComputedStyle(document.documentElement).getPropertyValue('--safe').trim() || '#1e8449'
-    : getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() || '#c0392b'
-)
-
-/** 一句话大字结论，替掉原来的百分比小字 */
-const adherenceText = computed(() => {
-  const s = schedule.value
-  if (!s || s.total === 0) return '今天还没有用药安排'
-  if (s.adherence === 100) return '今天的药都吃完啦'
-  const due = s.timeline.filter((t) => t.state === 'due')
-  if (due.length > 0) return `还有 ${due.length} 次药该吃了`
-  return `还要吃 ${s.total - s.taken} 次药`
+const router=useRouter(), elder=getCurrentElder()
+const schedule=ref(null), error=ref(''), editor=ref(false), initial=ref(null), busy=ref(false)
+const due = computed(() => schedule.value?.timeline.filter(t=>t.state==='due') || [])
+const headline = computed(() => {
+  const s=schedule.value
+  if (!s) return ''
+  if (due.value.length) return due.value.length+' 次到点待确认'
+  if (s.timeline.some(t=>t.state==='review')) return '旧计划待核对'
+  if (!s.total) return '今天暂无提醒'
+  if (s.taken===s.total) return '今日已全部打卡'
+  return '今日已确认服用 '+s.taken+' 次'
 })
-
-onMounted(refresh)
+const input=ref(null), scanned=ref(null), scanning=ref(false)
+async function scan(e){
+  const photo=e.target.files[0]
+  if(!photo||scanning.value) return
+  e.target.value=''
+  scanning.value=true
+  scanned.value=null
+  try{
+    const fd=new FormData()
+    fd.append('file',photo)
+    scanned.value=(await api.post('/drug/prescription',fd)).data.drugs
+  }catch(e){ElMessage.error(notifyError(e))}
+  finally{scanning.value=false}
+}
+let generation=0, timer
+async function refresh(){
+  const current=++generation
+  try {
+    const {data}=await todaySchedule(elder.user_id)
+    if (current!==generation) return
+    schedule.value=data
+    error.value=''
+  } catch(e){ if (current===generation) error.value=notifyError(e) }
+}
+function open(item) {
+  initial.value = item ? {id:item.drug_id, name:item.drug_name, plan_id:item.plan_id} : null
+  editor.value=true
+}
+function reviewDraft(){
+  const d=schedule.value.draft
+  initial.value={id:d.drug_id,name:d.name,suggested:d.times,ref:d.ref}
+  editor.value=true
+}
+async function discard(ref){
+  try{ await api.delete('/elders/'+elder.user_id+'/draft/'+ref) }
+  catch(e){ElMessage.error(notifyError(e))}
+  refresh()
+}
+function saved(){
+  editor.value=false
+  if(scanned.value && initial.value) scanned.value=scanned.value.filter(d=>d.id!==initial.value.id)
+  if(initial.value?.ref) discard(initial.value.ref)
+  else refresh()
+}
+async function record(item,status){
+  if(busy.value) return
+  const day=schedule.value.date
+  const label = status==='taken' ? '确认已服用' : '确认漏服'
+  if(status!=='later'){
+    try {
+      await ElMessageBox.confirm(elder.name+' · '+day+' '+item.time_point+' '+item.drug_name+'，'+label+'？只记录实际情况。','核对记录',{confirmButtonText:label,cancelButtonText:'取消'})
+    } catch { return }
+  }
+  busy.value=true
+  try {
+    await checkin({elder_id:elder.user_id,plan_id:item.plan_id,dose_date:day,time_point:item.time_point,status})
+    const msg=status==='later'?'将在 10 分钟后提醒核对':'已记录 · '+label
+    ElMessage.success(msg)
+    speak(msg)
+  } catch(e){ ElMessage.error(notifyError(e)) }
+  finally{ busy.value=false;refresh() }
+}
+async function remove(item){
+  try{
+    await ElMessageBox.confirm('删除「'+item.drug_name+'」此计划的所有提醒时段？保留打卡记录与药箱条目。','删除计划',{confirmButtonText:'删除计划',cancelButtonText:'取消'})
+  } catch{return}
+  try{ await deletePlan(item.plan_id,elder.user_id);refresh() }
+  catch(e){ElMessage.error(notifyError(e))}
+}
+function announce(){
+  speak(elder.name+'，'+headline.value+'。'+schedule.value.timeline.map(t=>t.time_point+' '+t.drug_name+'，'+states[t.state]).join('。'))
+}
+onMounted(()=>{refresh();timer=setInterval(refresh,15000);window.addEventListener('focus',refresh)})
+onUnmounted(()=>{clearInterval(timer);window.removeEventListener('focus',refresh)})
 </script>
-
 <template>
-  <div>
-    <header class="top-bar">
-      <div class="title">
-        <el-icon style="font-size: 30px"><AlarmClock /></el-icon>
-        今日用药
+
+  <main class="page-wrap">
+    <div class="elder-card">
+      <div class="actions between">
+        <button class="who" @click="router.push('/elders')">{{elder.name}} · 切换档案 ›</button>
+        <el-button size="large" type="primary" @click="open()">＋ 手动加药</el-button>
       </div>
-      <div class="tools">
-        <el-button size="large" round @click="router.back()">
-          <el-icon><ArrowLeft /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </header>
-
-    <div class="page-wrap" v-loading="loading">
-      <!-- 当前老人：多老人支持，点右侧可切换/新建 -->
-      <div class="who-bar" @click="router.push('/elders')">
-        <el-icon class="who-icon"><UserFilled /></el-icon>
-        <div class="who-text">
-          <span class="who-label">当前老人</span>
-          <span class="who-name">{{ elder.name }}</span>
-        </div>
-        <span class="who-action">
-          切换 / 新建档案
-          <el-icon><ArrowRight /></el-icon>
-        </span>
-      </div>
-
-      <!-- 后端不可用 -->
-      <div class="elder-card" v-if="loadError">
-        <el-empty description="暂时连不上服务，请稍后重试">
-          <el-button type="primary" size="large" round @click="refresh">
-            <el-icon><RefreshRight /></el-icon>
-            重新加载
-          </el-button>
-        </el-empty>
-      </div>
-
-      <!-- 概览：老人端主视图，环形进度做大做粗，靠形状与颜色识别 -->
-      <div class="elder-card" v-if="schedule" style="text-align: center">
-        <div class="elder-card-title" style="justify-content: center">
-          <el-icon><Calendar /></el-icon>
-          {{ schedule.date }}
-        </div>
-
-        <div class="ring-wrap">
-          <el-progress
-            type="circle"
-            :percentage="schedule.adherence"
-            :width="210"
-            :stroke-width="22"
-            :color="ringColor"
-          >
-            <div class="ring-inner">
-              <div class="ring-frac">{{ schedule.taken }}<span class="ring-sep">/</span>{{ schedule.total }}</div>
-              <div class="ring-label">已服用</div>
-            </div>
-          </el-progress>
-        </div>
-
-        <!-- 一句话大字结论 -->
-        <div class="ring-verdict" :class="schedule.adherence === 100 ? 'ok' : 'todo'">
-          <el-icon><component :is="schedule.adherence === 100 ? 'CircleCheckFilled' : 'AlarmClock'" /></el-icon>
-          {{ adherenceText }}
-        </div>
-
-        <el-button type="primary" size="large" round style="margin-top: 14px" @click="announce">
-          <el-icon><Headset /></el-icon>
-          播报今日安排
-        </el-button>
-      </div>
-
-      <!-- 时间轴 -->
-      <div class="elder-card" v-if="schedule">
-        <div class="elder-card-title">
-          用药时间轴
-          <el-button type="primary" size="large" round @click="openAdd">
-            <el-icon><CirclePlus /></el-icon>
-            手动加药
-          </el-button>
-        </div>
-        <el-empty v-if="schedule.total === 0" description="今天还没有用药安排">
-          <div class="empty-actions">
-            <el-button type="danger" size="large" round @click="router.push('/recognize')">
-              <el-icon><Camera /></el-icon>
-              去拍照认药
-            </el-button>
-            <el-button type="primary" size="large" round @click="openAdd">
-              <el-icon><CirclePlus /></el-icon>
-              手动加药
-            </el-button>
-          </div>
-        </el-empty>
-
-        <div v-for="(item, idx) in schedule.timeline" :key="idx"
-          style="display: flex; align-items: center; gap: 14px; padding: 16px 10px; border-bottom: 2px solid #f0f0f0">
-          <div style="font-size: var(--fs-num); font-weight: 800; min-width: 80px; text-align: center">{{ item.time_point }}</div>
-          <div style="flex: 1">
-            <div style="font-size: var(--fs-body); font-weight: 700">{{ item.drug_name }}</div>
-            <div class="muted" style="font-size: var(--fs-small)" v-if="item.dose">{{ item.dose }}</div>
-            <div :class="stateInfo[item.state].cls" style="font-size: var(--fs-small); display: flex; align-items: center; gap: 4px">
-              <el-icon><component :is="stateInfo[item.state].icon" /></el-icon>
-              {{ stateInfo[item.state].text }}
-            </div>
-          </div>
-          <el-button
-            v-if="!item.taken"
-            type="success"
-            size="large"
-            class="el-button--elder"
-            style="min-width: 120px"
-            @click="doCheckin(item)"
-          >
-            吃完了
-          </el-button>
-          <el-icon v-else style="font-size: 30px; color: var(--safe)"><CircleCheckFilled /></el-icon>
-
-          <!-- 单条删除：圆形图标按钮，不抢「吃完了」的视觉重点 -->
-          <el-button
-            type="danger"
-            plain
-            circle
-            size="large"
-            title="删除这条用药安排"
-            aria-label="删除这条用药安排"
-            @click="doDelete(item)"
-          >
-            <el-icon><Delete /></el-icon>
-          </el-button>
+      <p role="alert" v-if="error">{{error}} <el-button @click="refresh">重试</el-button></p>
+      <div v-else-if="schedule" class="overview" :class="{empty:!schedule.total}">
+        <el-progress v-if="schedule.total" type="circle" :percentage="schedule.adherence ?? 0" :width="125" :stroke-width="12" :color="schedule.adherence===100?'var(--safe)':'var(--primary)'">
+          <strong>{{schedule.taken}} / {{schedule.total}}</strong>
+        </el-progress>
+        <div>
+          <small>{{schedule.date}} · 打卡进度</small>
+          <h2>{{headline}}</h2>
+          <el-button size="large" round @click="announce"><el-icon><Headset/></el-icon> 播报安排</el-button>
         </div>
       </div>
-
-      <!-- 手动加药弹窗：不依赖拍照识别，作为演示保底 -->
-      <el-dialog v-model="showAdd" title="手动添加用药" width="620px" top="6vh">
-        <div class="ad-step">
-          <div class="ad-label"><span class="ad-num">1</span>搜索药品</div>
-          <el-input
-            v-model="addQuery"
-            size="large"
-            placeholder="输入药名，如：阿司匹林"
-            clearable
-            @keyup.enter="doAddSearch"
-          >
-            <template #append>
-              <el-button @click="doAddSearch" :loading="addSearching">搜索</el-button>
-            </template>
-          </el-input>
-          <div v-if="addResults.length" class="ad-results">
-            <div
-              v-for="d in addResults"
-              :key="d.id"
-              class="ad-item"
-              :class="{ active: selectedDrug && selectedDrug.id === d.id }"
-              @click="pickDrug(d)"
-            >
-              <div class="ad-item-name">
-                {{ d.name }}<span v-if="d.brand" class="ad-item-brand">（{{ d.brand }}）</span>
-              </div>
-              <div class="ad-item-cat">{{ d.category }}</div>
-            </div>
-          </div>
-          <div v-else-if="!addSearching" class="ad-empty">没有找到药品，换个名字试试</div>
-        </div>
-
-        <div class="ad-step" v-if="selectedDrug">
-          <div class="ad-label"><span class="ad-num">2</span>选择服药时间</div>
-          <div class="ad-times">
-            <el-button
-              v-for="t in TIME_OPTIONS"
-              :key="t"
-              size="large"
-              round
-              :type="selectedTimes.includes(t) ? 'primary' : 'default'"
-              @click="toggleTime(t)"
-            >{{ t }}</el-button>
-          </div>
-          <div class="ad-preview">
-            将加入：<b>{{ selectedDrug.name }}</b>
-            · {{ selectedTimes.length ? selectedTimes.slice().sort().join('、') : '未选时间' }}
-          </div>
-        </div>
-
-        <template #footer>
-          <el-button size="large" round @click="showAdd = false">取消</el-button>
-          <el-button
-            type="primary"
-            size="large"
-            round
-            :loading="saving"
-            :disabled="!selectedDrug || selectedTimes.length === 0"
-            @click="confirmAdd"
-          >加入今日用药</el-button>
-        </template>
-      </el-dialog>
+      <p class="muted fs-small">请保持程序运行。到点提醒仅供核对，未打卡不代表漏服。请勿自行补服。</p>
     </div>
-  </div>
+    <section v-if="schedule?.draft && !error" class="elder-card">
+      <div class="elder-card-title">家属的时间建议 · 尚未生效</div>
+      <p>{{schedule.draft.name}} · {{schedule.draft.times.join('、')}}</p>
+      <div class="actions">
+        <el-button type="primary" size="large" @click="reviewDraft">按医嘱核对</el-button>
+        <el-button size="large" @click="discard(schedule.draft.ref)">忽略建议</el-button>
+      </div>
+    </section>
+    <section v-if="schedule && !error" class="elder-card">
+      <div class="elder-card-title">每日安排</div>
+      <el-empty v-if="!schedule.timeline.length" description="还没有提醒计划">
+        <el-button type="primary" size="large" round @click="router.push('/photo')">拍照认药</el-button>
+      </el-empty>
+      <article v-for="t in schedule.timeline" :key="t.plan_id+t.time_point" :class="t.state">
+        <div class="actions between">
+          <b>{{t.time_point}} · {{t.drug_name}}</b>
+          <strong>{{states[t.state]}}</strong>
+        </div>
+        <p v-if="t.spec">{{t.spec}} · 每次 {{t.dose}}</p>
+        <p v-if="t.state==='review'">旧版安排尚未核对，已暂停自动提醒。请按原医嘱核对全部时段。</p>
+        <p v-if="t.state==='missed'">请联系医生或药师核对后续安排。</p>
+        <div class="actions">
+          <template v-if="['due','later'].includes(t.state)">
+            <el-button type="success" size="large" @click="record(t,'taken')" :disabled="busy">已服用</el-button>
+            <el-button v-if="t.state==='due'" size="large" @click="record(t,'later')">10 分钟后提醒</el-button>
+            <el-button size="large" @click="record(t,'missed')">记录漏服</el-button>
+          </template>
+          <el-button v-if="t.state==='review'" size="large" type="primary" @click="open(t)">重新核对计划</el-button>
+          <el-button size="large" text type="danger" @click="remove(t)">删除计划</el-button>
+        </div>
+      </article>
+    </section>
+    <section class="elder-card">
+      <div class="elder-card-title">从处方照片找药名</div>
+      <p class="muted">请遮住姓名和证件信息。仅在本机匹配完整药名或品牌，可能遗漏或误认。请逐项核对原件。</p>
+      <input hidden ref="input" type="file" accept="image/jpeg,image/png,image/webp" @change="scan"/>
+      <el-button size="large" @click="input.click()" :loading="scanning">选择处方照片</el-button>
+      <p v-if="scanned && !scanned.length">没有更多候选，请对照原处方手动查漏。</p>
+      <div class="actions" v-for="d in scanned" :key="d.id">
+        {{d.name}} {{d.brand}}
+        <el-button @click="initial=d;editor=true" size="large" type="primary">核对并设置</el-button>
+      </div>
+    </section>
+    <PlanEditor v-if="editor" :elder="elder" :initial="initial" @close="editor=false" @saved="saved"/>
+  </main>
 </template>
-
 <style scoped>
-.ring-wrap { display: flex; justify-content: center; margin: 8px 0 4px; }
-.ring-inner { line-height: 1.15; }
-.ring-frac {
-  font-size: 46px;
-  font-weight: 800;
-  color: var(--text-heading);
-}
-.ring-sep { font-size: 30px; color: var(--text-faint); margin: 0 2px; }
-.ring-label { font-size: var(--fs-small); color: var(--text-secondary); margin-top: 2px; }
-
-.ring-verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 12px 26px;
-  border-radius: 999px;
-  font-size: var(--fs-h2);
-  font-weight: 800;
-  border: 3px solid;
-}
-.ring-verdict.ok { color: var(--safe-strong); border-color: var(--safe); background: var(--safe-light); }
-.ring-verdict.todo { color: var(--danger-strong); border-color: var(--danger); background: var(--danger-light); }
-
-.tl-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 10px;
-  border-bottom: 2px solid var(--border);
-}
-
-/* ---- 手动加药弹窗 ---- */
-.empty-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.ad-step { margin-bottom: 20px; }
-.ad-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-body);
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-.ad-num {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--fs-small);
-  flex-shrink: 0;
-}
-.ad-results {
-  margin-top: 10px;
-  max-height: 240px;
-  overflow-y: auto;
-  border: 2px solid var(--border);
-  border-radius: 12px;
-}
-.ad-item {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-.ad-item:last-child { border-bottom: none; }
-.ad-item:hover { background: var(--bg); }
-.ad-item.active {
-  background: var(--primary-light);
-  border-left: 6px solid var(--primary);
-}
-.ad-item-name { font-size: var(--fs-body); font-weight: 700; }
-.ad-item-brand { color: var(--text-secondary); font-weight: 400; }
-.ad-item-cat { font-size: var(--fs-small); color: var(--text-secondary); margin-top: 2px; }
-.ad-empty {
-  margin-top: 10px;
-  padding: 16px;
-  text-align: center;
-  font-size: var(--fs-small);
-  color: var(--text-faint);
-}
-.ad-times { display: flex; gap: 10px; flex-wrap: wrap; }
-.ad-preview {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--info-light);
-  border-left: 4px solid var(--info);
-  font-size: var(--fs-small);
-  color: var(--info-strong);
-  line-height: 1.7;
-}
-
-/* ---- 当前老人条 ---- */
-.who-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  background: var(--safe-light);
-  border: 2px solid var(--safe);
-  cursor: pointer;
-  flex-wrap: wrap;
-}
-.who-bar:hover { background: #d9f0e2; }
-.who-icon { font-size: 26px; color: var(--safe-strong); flex-shrink: 0; }
-.who-text { display: flex; align-items: baseline; gap: 10px; flex: 1; }
-.who-label { font-size: var(--fs-small); color: var(--safe-strong); font-weight: 600; }
-.who-name { font-size: var(--fs-h2); font-weight: 800; color: var(--safe-strong); }
-.who-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--safe-strong);
-}
+.who{font:inherit;color:var(--primary-strong);border:none;background:none;font-weight:700;cursor:pointer;padding:8px 0}
+.overview{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:22px 0}
+.overview.empty{justify-content:flex-start;padding:16px 20px;border-radius:14px;background:#f1f6f0}
+.overview h2{font-size:var(--fs-h1);margin:6px 0 14px}
+.overview strong{font-size:var(--fs-h2)}
+article{padding:16px;border-left:5px solid var(--border-strong);background:#f7f9fb;margin:12px 0;border-radius:12px}
+article strong{font-size:var(--fs-small)}
+article p{margin:6px 0}
+article.due,article.missed,article.review{background:var(--warn-light);border-color:var(--warn);color:var(--warn-strong)}
+article.taken{background:var(--safe-light);border-color:var(--safe);color:var(--safe-strong)}
 </style>

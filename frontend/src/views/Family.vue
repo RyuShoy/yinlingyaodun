@@ -1,137 +1,120 @@
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { familySummary } from '@/api'
+import api, { notifyError } from '@/api'
+import { states } from '@/utils/elder'
 import { speak } from '@/utils/speech'
 
-const router = useRouter()
-const code = ref(localStorage.getItem('elder_family_code') || '')
-const summary = ref(null)
-const loading = ref(false)
-const loadError = ref(false)
-
-async function load() {
-  if (!code.value.trim()) {
-    ElMessage.warning('请输入6位绑定码')
-    return
-  }
-  loading.value = true
-  summary.value = null
-  loadError.value = false
-  try {
-    const { data } = await familySummary(code.value.trim())
-    summary.value = data
-    localStorage.setItem('elder_family_code', code.value.trim())
-    const alertText = data.alerts.length
-      ? `注意：${data.alerts.join('。')}`
-      : `${data.elder_name}今天的药都按时吃了，依从率百分之${data.adherence}，请放心。`
-    speak(alertText)
-  } catch (e) {
-    if (e.response && e.response.status === 404) ElMessage.error('绑定码无效')
-    else {
-      loadError.value = true
-      ElMessage.error('查询失败，请确认后端服务已启动')
+const code=ref(''), summary=ref(null), error=ref(''), loading=ref(false)
+const remote=window.familyOnly
+const selected=ref(''), times=ref([]), at=ref(''), submitted=ref(false)
+async function propose(){
+  if(!selected.value || !times.value.length || at.value) return
+  try{
+    await api.post('/family/draft',{token,drug_id:selected.value,time_points:times.value})
+    submitted.value=true
+    ElMessage.success('建议已送达，需本人核对后保存')
+  }catch(e){ElMessage.error(notifyError(e))}
+}
+let timer, token=''
+function close(){
+  token=''
+  selected.value='';times.value=[];at.value='';submitted.value=false
+  code.value=''
+  summary.value=null
+  error.value=''
+}
+async function load(){
+  if(loading.value) return
+  loading.value=true
+  try{
+    if(!token){
+      if(!/^[0-9]{8}$/.test(code.value)) {error.value='请填写 8 位授权码';return}
+      token=(await api.post('/family/claim',{code:code.value})).data.token
+      code.value=''
     }
-  } finally {
-    loading.value = false
-  }
+    const grant=token
+    const {data}=await api.post('/family/summary',{token})
+    if(grant===token) summary.value=data
+    error.value=''
+  } catch(e){
+    if(e.response?.status===403) close()
+    summary.value=null
+    error.value=notifyError(e)
+  } finally { loading.value=false }
 }
-
-function useDemo() {
-  code.value = '668866'
-  load()
+async function nudge(){
+  try {
+    await api.post('/family/nudge',{token})
+    ElMessage.success('已提交提醒，请等待对方确认')
+  } catch(e){ElMessage.error(notifyError(e))}
 }
-
-const stateInfo = {
-  taken: { text: '已服用', cls: 'tl-taken', icon: 'CircleCheckFilled' },
-  due: { text: '已超时', cls: 'tl-due', icon: 'BellFilled' },
-  upcoming: { text: '待服用', cls: 'tl-upcoming', icon: 'Clock' },
-}
+onMounted(()=>{timer=setInterval(()=>{if(token)load()},20000)})
+onUnmounted(()=>{clearInterval(timer);close()})
 </script>
-
 <template>
-  <div>
-    <header class="top-bar" style="background: var(--teal-strong)">
-      <div class="title">
-        <el-icon style="font-size: 30px"><User /></el-icon>
-        家属守护
-      </div>
-      <div class="tools">
-        <el-button size="large" round @click="router.back()">
-          <el-icon><ArrowLeft /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </header>
 
-    <div class="page-wrap">
-      <div class="elder-card">
-        <div class="elder-card-title">远程查看老人今日服药情况</div>
-        <p class="muted" style="font-size: var(--fs-body); margin: 0 0 14px">
-          老人端「今日用药」页会显示绑定码，输入即可绑定，随时查看服药进度和漏服提醒。
-        </p>
-        <div style="display: flex; gap: 12px">
-          <el-input v-model="code" size="large" placeholder="输入6位绑定码" maxlength="6" style="font-size: var(--fs-h2); letter-spacing: 6px" />
-          <el-button type="success" size="large" class="el-button--elder" :loading="loading" @click="load">查看</el-button>
+  <main class="page-wrap">
+    <h1 v-if="remote" class="page-heading">家属守护</h1>
+    <section v-if="!summary" class="elder-card">
+      <div class="elder-card-title">查看家人的打卡情况</div>
+      <p>请在老人设备的「老人档案」中选择对应老人，点击「授权家属查看」。一次性授权码 10 分钟内有效。</p>
+      <p class="muted fs-small">仅本页面保留授权，离开或刷新后需重新授权。{{remote?'':'手机查看需另行启用 HTTPS 家属入口。'}}</p>
+      <div class="actions">
+        <el-input v-model="code" inputmode="numeric" maxlength="8" placeholder="请输入 8 位授权码" size="large" @keyup.enter="load" style="flex:1" v-if="!loading && !token"/>
+        <el-button type="primary" size="large" @click="load" :loading="loading">{{token?'重试':'查看'}}</el-button>
+        <el-button v-if="token" size="large" @click="close">退出查看</el-button>
+      </div>
+      <p role="alert" v-if="error">{{error}}</p>
+    </section>
+    <template v-else>
+      <section class="elder-card">
+        <div class="actions between">
+          <b>{{summary.elder_name}} · {{summary.date}}</b>
+          <el-button @click="close" size="large">退出查看</el-button>
         </div>
-        <el-button link type="info" style="font-size: var(--fs-small); margin-top: 10px" @click="useDemo">使用演示绑定码 668866</el-button>
-      </div>
-
-      <div class="elder-card" v-if="loadError">
-        <el-empty description="暂时连不上服务，请稍后重试">
-          <el-button type="primary" size="large" round @click="load">
-            <el-icon><RefreshRight /></el-icon>
-            重新加载
-          </el-button>
-        </el-empty>
-      </div>
-
-      <template v-if="summary">
-        <!-- 概览 -->
-        <div class="elder-card" style="text-align: center">
-          <div class="elder-card-title" style="justify-content: center">{{ summary.elder_name }} · {{ summary.date }}</div>
-          <el-progress type="circle" :percentage="summary.adherence" :width="140" :stroke-width="14"
-            :color="summary.adherence === 100 ? 'var(--safe)' : 'var(--warn)'">
-            <span style="font-size: var(--fs-h2); font-weight: 700">{{ summary.taken }}/{{ summary.total }}</span>
-          </el-progress>
-          <p style="font-size: var(--fs-body); margin: 12px 0 0">今日依从率 {{ summary.adherence }}%</p>
-        </div>
-
-        <!-- 漏服提醒 -->
-        <div v-if="summary.alerts.length" class="elder-card" style="border: 2px solid var(--danger)">
-          <div class="elder-card-title" style="color: var(--danger)">
-            <el-icon><BellFilled /></el-icon>
-            漏服提醒（{{ summary.alerts.length }}）
-          </div>
-          <div v-for="(a, i) in summary.alerts" :key="i" style="font-size: var(--fs-body); padding: 8px 0; color: var(--danger)">{{ a }}</div>
-          <el-button type="danger" size="large" round style="margin-top: 10px" @click="speak(summary.alerts.join('。'))">
-            <el-icon><Headset /></el-icon>
-            播报提醒
-          </el-button>
-        </div>
-        <div v-else class="elder-card" style="border: 2px solid var(--safe); text-align: center">
-          <div style="font-size: var(--fs-h2); color: var(--safe-strong); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
-            <el-icon style="font-size: 26px"><CircleCheckFilled /></el-icon>
-            今天所有药物均按时服用，老人很棒！
+        <h2>{{summary.total ? '已确认服用 '+summary.taken+' / '+summary.total+' 次' : '今天暂无已核对的提醒'}}</h2>
+        <p>打卡仅代表本人记录，未确认不代表漏服。请先询问本人，勿据此安排补服。</p>
+        <div v-if="summary.alerts.length" class="notice caution">
+          <p v-for="a in summary.alerts" :key="a">{{a}}</p>
+          <div class="actions">
+            <el-button @click="speak(summary.alerts.join('。'))" size="large">播报提示</el-button>
+            <el-button v-if="summary.timeline.some(t=>t.state==='due')" size="large" type="primary" @click="nudge">提醒本人核对</el-button>
           </div>
         </div>
-
-        <!-- 明细 -->
-        <div class="elder-card">
-          <div class="elder-card-title">今日服药明细</div>
-          <div v-for="(item, idx) in summary.timeline" :key="idx"
-            style="display: flex; align-items: center; gap: 14px; padding: 12px 8px; border-bottom: 1px solid #f0f0f0">
-            <b style="font-size: var(--fs-body); min-width: 60px">{{ item.time_point }}</b>
-            <span style="flex: 1; font-size: var(--fs-body)">{{ item.drug_name }}</span>
-            <span :class="stateInfo[item.state].cls" style="font-size: var(--fs-small); display: inline-flex; align-items: center; gap: 4px">
-              <el-icon><component :is="stateInfo[item.state].icon" /></el-icon>
-              {{ item.taken ? '已服用' : stateInfo[item.state].text }}
-            </span>
-          </div>
-          <p class="faint" style="font-size: var(--fs-small)">{{ summary.disclaimer }}</p>
+        <div class="actions between" v-for="(item,i) in summary.timeline" :key="i">
+          <span>{{item.time_point}} · {{item.drug_name}}</span><b>{{states[item.state]}}</b>
         </div>
-      </template>
-    </div>
-  </div>
+        <p class="muted fs-small">每 20 秒刷新一次 · 家属不能直接更改计划或打卡</p>
+      </section>
+      <details class="elder-card">
+        <summary><b>帮家人拟一份提醒时间</b></summary>
+        <p>仅转录已有医嘱。本人需在「今日用药」里重新核对药品、剂量和时间后才能保存。</p>
+        <select v-model="selected" aria-label="药品" @change="times=[];submitted=false">
+          <option value="">选择药品</option>
+          <option v-for="d in summary.catalog" :value="d.id" :key="d.id">{{d.name}}</option>
+        </select>
+        <div class="actions">
+          <input type="time" v-model="at" aria-label="拟定时间"/>
+          <el-button size="large" @click="times.push(at);at='';submitted=false" :disabled="!at||times.includes(at)||times.length>=12">添加时段</el-button>
+        </div>
+        <div class="actions">
+          <el-button v-for="t in times" :key="t" @click="times=times.filter(x=>x!==t)">{{t}} ×</el-button>
+        </div>
+        <el-button type="primary" size="large" :disabled="submitted||!selected||!times.length||!!at" @click="propose">{{submitted?'已发送建议':'发送时间建议'}}</el-button>
+      </details>
+      <section class="elder-card">
+        <div class="elder-card-title">近七天本人记录</div>
+        <div class="day" v-for="day in summary.week" :key="day.date">
+          <b>{{day.date.slice(5)}}</b><span>服用 {{day.taken}} 次</span><span>漏服 {{day.missed}} 次</span>
+        </div>
+        <p class="muted fs-small">含已删除计划的打卡，未记录的时段不计入漏服。</p>
+      </section>
+    </template>
+  </main>
 </template>
+<style scoped>
+select,input{font:inherit;width:100%;box-sizing:border-box;padding:10px;background:white;border:1px solid var(--border-strong);border-radius:10px}
+.day{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;padding:12px 0;border-bottom:1px solid var(--border);font-size:var(--fs-small)}
+h2{color:var(--teal-strong);font-size:var(--fs-h1)}
+</style>

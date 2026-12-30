@@ -3,7 +3,7 @@
 import os
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Image, PageBreak
 
-WS = r"C:\Users\16021\Desktop\顾及\方向2-银龄药盾"
+WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SHOTS = os.path.join(WS, "docs", "方案书", "答辩PPT", "qa-shots")
 OUT = os.path.join(WS, "银龄药盾-答辩PPT.pdf")
 

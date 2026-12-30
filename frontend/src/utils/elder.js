@@ -1,44 +1,30 @@
-/**
- * 当前老人（多老人支持）
- *
- * 老人端所有数据（用药计划、打卡、加药）都按 elder_id 区分。
- * 当前选中哪位老人存在 localStorage，默认是演示老人"张爷爷"。
- */
+import api from '@/api'
 
-const KEY = 'elder_current'
+// 当前身份来自服务端会话。不把账号、档案或会话令牌写入浏览器存储。
+let identity = null
+const guest = Object.freeze({user_id:null, name:'游客'})
 
-/** 演示老人：数据库首次启动会自动创建，绑定码固定 */
-export const DEFAULT_ELDER = {
-  user_id: 'elder_001',
-  name: '张爷爷',
-  family_code: '668866',
+export function getAccount() { return identity?.username || '' }
+export function getCurrentElder() { return identity?.elder || guest }
+export function signedIn() { return !!identity }
+
+export async function loadSession() {
+  identity = (await api.get('/auth/session')).data
 }
 
-export function getCurrentElder() {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const e = JSON.parse(raw)
-      if (e && e.user_id) return e
-    }
-  } catch (err) {
-    /* 解析失败就回落到默认老人 */
-  }
-  return { ...DEFAULT_ELDER }
+export function accountChanged(path) {
+  // 只通知同源其他窗口重新加载，不传递账号资料。
+  localStorage.setItem('yl_session_change', String(Date.now()))
+  if(path) location.replace(path)
 }
 
-export function setCurrentElder(elder) {
-  if (!elder || !elder.user_id) return
-  localStorage.setItem(
-    KEY,
-    JSON.stringify({
-      user_id: elder.user_id,
-      name: elder.name,
-      family_code: elder.family_code,
-    })
-  )
+export async function setCurrentElder(elder) {
+  const {data}=await api.put('/auth/current',{user_id:elder.user_id})
+  identity=data
+  accountChanged()
 }
 
-export function currentElderId() {
-  return getCurrentElder().user_id
+export const states = {
+  taken: '已确认服用', missed: '本人确认漏服', due: '到点待确认', later: '稍后再提醒',
+  upcoming: '尚未到时间', review: '旧计划待核对', tomorrow: '明日起提醒'
 }

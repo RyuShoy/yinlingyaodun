@@ -44,3 +44,19 @@ desktop.ini
 **/qa-shots/
 qa-sheet*.jpg
 contact-sheet*.png
+
+# 本机账号、授权配置、运行数据与历史归档
+**/tmp*/
+*.db
+*.db-*
+*.sqlite*
+*.wav
+*.pem
+*.pfx
+*.key
+*.crt
+.env.*
+!backend/.env.example
+*.zip
+*.part
+*.lnk

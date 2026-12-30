@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 from matplotlib.patches import FancyBboxPatch
 
-WORKSPACE = r"C:\Users\16021\Desktop\顾及\方向2-银龄药盾"
+WORKSPACE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ASSETS = os.path.join(WORKSPACE, "docs", "方案书", "assets")
 os.makedirs(ASSETS, exist_ok=True)
 

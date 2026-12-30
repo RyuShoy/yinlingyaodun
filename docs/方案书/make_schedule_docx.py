@@ -6,7 +6,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 
-WS = r"C:\Users\16021\Desktop\顾及\方向2-银龄药盾"
+import os
+WS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def set_font(run, size=10.5, bold=False):
     run.font.name = "Times New Roman"

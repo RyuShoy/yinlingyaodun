@@ -4,12 +4,14 @@
 """
 
 import os
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 APP_NAME = "银龄药盾 - AI适老用药守护平台"
-APP_VERSION = "1.0.0"
+APP_VERSION = "2.1.0"
 
 
 class Settings:
@@ -29,7 +31,7 @@ class Settings:
     LLM_API_URL: str = os.getenv(
         "LLM_API_URL", "https://api.deepseek.com/v1/chat/completions"
     )
-    LLM_API_KEY: str = os.getenv("LLM_API_KEY", "")
+    LLM_API_KEY: str = os.getenv("LLM_API_KEY", "") if os.getenv("YINLING_ALLOW_ONLINE") == "1" else ""
     LLM_MODEL: str = os.getenv("LLM_MODEL", "deepseek-chat")
     LLM_TIMEOUT: int = 30
 

@@ -5,7 +5,7 @@
  * 设计取舍：老年用户不读图表，靠颜色和形状识别。
  * 所以主视图只给「色块 + 大字」，需要细节时再展开下面的折叠区。
  */
-defineProps({
+const props = defineProps({
   /** safe / info / warning / severe / contraindicated */
   level: { type: String, default: 'safe' },
   /** 大字结论，一句话 */
@@ -17,11 +17,12 @@ defineProps({
 })
 
 const LEVEL = {
-  contraindicated: { label: '不能一起吃', icon: 'CircleCloseFilled', tone: 'danger' },
+  contraindicated: { label: '高风险', icon: 'CircleCloseFilled', tone: 'danger' },
   severe: { label: '有严重风险', icon: 'WarningFilled', tone: 'danger' },
   warning: { label: '要谨慎', icon: 'Warning', tone: 'warn' },
   info: { label: '注意事项', icon: 'InfoFilled', tone: 'info' },
-  safe: { label: '可以一起吃', icon: 'CircleCheckFilled', tone: 'safe' },
+  unknown: { label:'无法判断',icon:'QuestionFilled',tone:'unknown' },
+  safe: { label: '未命中规则', icon: 'CircleCheckFilled', tone: 'safe' },
 }
 
 function meta(level) {
@@ -29,8 +30,8 @@ function meta(level) {
 }
 
 function announce() {
-  if (!speakText) return
-  import('@/utils/speech').then((m) => m.speak(speakText))
+  if (!props.speakText) return
+  import('@/utils/speech').then((m) => m.speak(props.speakText))
 }
 </script>
 
@@ -86,5 +87,6 @@ function announce() {
 .v-danger { --v-border: var(--danger); --v-bg: var(--danger-light); --v-text: var(--danger-strong); }
 .v-warn   { --v-border: var(--warn);    --v-bg: var(--warn-light);    --v-text: var(--warn-strong); }
 .v-info   { --v-border: var(--info);    --v-bg: var(--info-light);    --v-text: var(--info-strong); }
+.v-unknown{--v-border:#596576;--v-bg:#f4f6f8;--v-text:#364353}
 .v-safe   { --v-border: var(--safe);    --v-bg: var(--safe-light);    --v-text: var(--safe-strong); }
 </style>

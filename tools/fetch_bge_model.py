@@ -1,31 +1,13 @@
-# -*- coding: utf-8 -*-
-"""
-下载 bge-small-zh-v1.5 嵌入模型到项目内缓存（backend/models/huggingface）。
-
-背景：backend/rag/store.py 的 _find_local_model() 先查本地 HF 缓存，查不到就
-      联网访问 huggingface.co —— 本机不通，导致 /api/chat/ask 在
-      embedder.encode() 处永久卡死（实测 >90s 无响应）。
-
-本机 huggingface.co 不可达，hf-mirror.com 镜像可达，故经镜像下载。
-
-放到项目内而非用户目录 (~/.cache/huggingface) 的原因：
-  1. 随项目拷贝即自带模型，换机器不用重下；
-  2. 用户目录在工作区之外，受限环境下写入会被拒绝。
-
-下载后由 store.py 的本地缓存探测逻辑直接命中，RAG 即可完全离线运行。
-
-用法: backend\.venv\Scripts\python.exe tools\fetch_bge_model.py
-"""
-
+"""下载项目所用的嵌入模型。可用 HF_ENDPOINT 指定可信镜像。"""
 import os
 import sys
 import time
 from pathlib import Path
 
 REPO = "BAAI/bge-small-zh-v1.5"
-MIRROR = "https://hf-mirror.com"
+MIRROR = os.environ.get("HF_ENDPOINT", "https://huggingface.co")
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 HF_HOME = ROOT / "backend" / "models" / "huggingface"
 
 # huggingface_hub 在 import 时读取这些变量，必须先设

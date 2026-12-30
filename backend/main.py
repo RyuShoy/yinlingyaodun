@@ -11,7 +11,13 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+import asyncio
+import os
+from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+from api.routes.schedule import family
 from fastapi.responses import FileResponse
 
 from core.config import settings
@@ -45,9 +51,35 @@ async def lifespan(app: FastAPI):
 
     ui = "已加载（/ 即为软件界面）" if INDEX_HTML.exists() else "未找到 frontend/dist，仅提供 API"
     print(f"[启动] 前端界面: {ui}")
-    print("[启动] 服务就绪: http://127.0.0.1:8000")
+    print("[启动] 正在准备本机服务")
     print("=" * 60)
-    yield
+    # 可选独立 HTTPS 家属入口。默认不开端口，不共享本机管理路由。
+    host = os.getenv("YINLING_FAMILY_HOST")
+    server = task = None
+    if host:
+        import uvicorn
+        class FamilyServer(uvicorn.Server):
+            # 由外层主服务管理退出信号
+            from contextlib import nullcontext as capture_signals
+            def install_signal_handlers(self):
+                pass
+        config = uvicorn.Config(mobile, host=host, port=8443, lifespan="off",
+                                ssl_certfile=os.environ["YINLING_CERT"], ssl_keyfile=os.environ["YINLING_KEY"],
+                                access_log=False)
+        config.load()
+        server = FamilyServer(config)
+        task = asyncio.create_task(server.serve())
+        while not server.started:
+            if task.done():
+                await task
+                raise RuntimeError("家属入口启动失败")
+            await asyncio.sleep(0.05)
+    try:
+        yield
+    finally:
+        if task:
+            server.should_exit = True
+            await task
     print("[关闭] 服务已停止")
 
 
@@ -62,7 +94,7 @@ app = FastAPI(
     - **用药冲突检测**：药箱多药 → 成分级规则引擎 → 红黄绿分级预警
     - **服药日历**：计划管理 + 按时打卡 + 依从性统计
     - **老人档案**：多老人建档，各自数据独立
-    - **家属守护**：绑定码远程查看老人服药情况与漏服提醒
+    - **家属守护**：一次性授权查看打卡情况
     - **知识问答**：RAG 药品知识库智能问答（带来源引用）
     - **算法仪表盘**：数据资产 / 实测延迟 / 全量评估结论
 
@@ -77,29 +109,62 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+mobile = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+mobile.include_router(family, prefix="/api")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost","127.0.0.1","testserver"])
+
+
+@app.middleware("http")
+@mobile.middleware("http")
+async def local_ui(request, call_next):
+    # 跨站表单不能构造该头。客户端与 API 必须同源，不启用跨域。
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        if request.headers.get("x-yinling") != "ui":
+            return JSONResponse({"detail":"请在应用内访问"},status_code=403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request, exc):
+    # 不回显注册或登录请求中的任何原始字段。
+    if request.url.path.startswith("/api/auth/"):
+        return JSONResponse({"detail":"请核对账号、密码和称呼的填写格式"}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
+
+
+@app.exception_handler(ValueError)
+@mobile.exception_handler(ValueError)
+async def invalid(request, exc):
+    return JSONResponse({"detail":str(exc) if request.url.path.startswith(("/api/elders","/api/family","/api/schedule")) else "数据无效"}, status_code=400)
+
+
+@mobile.get("/api/health")
+def mobile_health():
+    return {"family_only":True}
+
 
 app.include_router(api_router)
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "app": settings.APP_NAME}
+    return {"status": "ok", "app": settings.APP_NAME, "online": bool(settings.LLM_API_KEY),"version":settings.APP_VERSION}
 
 
 # ---------------- 前端界面（与 API 同端口） ----------------
 # 放在所有 API 路由之后注册，避免遮挡 /api/* 与 /docs
 if INDEX_HTML.exists():
 
+    @mobile.get("/{full_path:path}", include_in_schema=False)
     @app.get("/{full_path:path}", include_in_schema=False)
     async def spa(full_path: str):
         """静态资源直出；其余路径回退 index.html（支持前端路由刷新）"""
+        if full_path.startswith("api/"):
+            return JSONResponse({"detail":"无此接口"}, status_code=404)
         if full_path:
             target = (DIST_DIR / full_path).resolve()
             try:
@@ -123,4 +188,4 @@ else:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000, access_log=False)

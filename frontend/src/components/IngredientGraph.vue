@@ -35,7 +35,7 @@ const graph = computed(() => {
         drugB: c.drug_b || '（同成分多药）',
         ingA: [c.ingredient],
         ingB: [c.ingredient],
-        shared: true,
+        shared: c.same_class ? '同类药物' : '成分重复',
         severity: c.severity,
         sevLabel: SEV_LABEL[c.severity] || c.severity,
         rule: c.rule_id,
@@ -66,6 +66,7 @@ const involved = computed(() => {
     s.add(r.drugA)
     s.add(r.drugB)
   }
+  for (const c of props.conflicts) for(const name of c.all_drugs || []) s.add(name)
   return s
 })
 
@@ -75,7 +76,7 @@ const safeDrugs = computed(() => props.allDrugs.filter((d) => !involved.value.ha
 <template>
   <div class="relgraph">
     <div class="rg-title">
-      <span class="rg-badge">AI 推理链</span>
+      <span class="rg-badge">匹配依据</span>
       药品 → 成分 → 规则
     </div>
 
@@ -102,7 +103,7 @@ const safeDrugs = computed(() => props.allDrugs.filter((d) => !involved.value.ha
       <!-- 中间：规则连线 + 严重度 -->
       <div class="link">
         <div class="line" :class="{ shared: r.shared }">
-          <span class="mark">{{ r.shared ? '成分重复' : '相互作用' }}</span>
+          <span class="mark">{{ r.shared || '相互作用' }}</span>
         </div>
         <div class="sev-tag" :class="'sev-' + r.severity">{{ r.sevLabel }}</div>
         <div class="rule-id">规则 {{ r.rule }}</div>
@@ -122,7 +123,7 @@ const safeDrugs = computed(() => props.allDrugs.filter((d) => !involved.value.ha
     </div>
 
     <div v-if="safeDrugs.length" class="rg-safe">
-      <span class="safe-label">未发现冲突：</span>
+      <span class="safe-label">未命中当前规则 · </span>
       <span v-for="d in safeDrugs" :key="d" class="node safe">{{ d }}</span>
     </div>
 

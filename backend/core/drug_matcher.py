@@ -51,6 +51,12 @@ class DrugMatcher:
         text = re.sub(r"\s+", "", text)
         return text.lower()
 
+    @staticmethod
+    def accepted(matches):
+        # 同分、近分都交给用户核对，不能通过药库顺序断定药名。
+        return bool(matches and matches[0].score >= settings.MATCH_SCORE_THRESHOLD and
+                    (len(matches) == 1 or matches[0].score - matches[1].score >= 5))
+
     def match(self, ocr_text: str, confidence_map: Optional[List[Tuple[str, float]]] = None) -> List[DrugMatch]:
         norm_text = self._normalize(ocr_text)
         results: Dict[str, DrugMatch] = {}

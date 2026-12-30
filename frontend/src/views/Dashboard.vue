@@ -1,20 +1,10 @@
 <script setup>
-/**
- * 算法仪表盘
- *
- * 定位：把「我们的 AI 强」从形容词变成数字。
- *      所有数据由后端 /api/metrics 现场读出（资产规模现场统计、
- *      延迟现场基准测试、全量评估结论读离线报告），页面不硬编码任何指标。
- *
- * 面向：评委 / 答辩演示 / 家属端技术透明化。老人端入口从首页进入，不做主推。
- */
+// 由 /api/metrics 读取运行指标和离线评估报告。
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { getMetrics } from '@/api'
 import ShieldMark from '@/components/ShieldMark.vue'
 import { speak } from '@/utils/speech'
 
-const router = useRouter()
 const data = ref(null)
 const loading = ref(true)
 const error = ref(false)
@@ -47,18 +37,7 @@ onMounted(load)
 
 <template>
   <div>
-    <header class="top-bar">
-      <div class="title">
-        <el-icon style="font-size: 30px"><DataAnalysis /></el-icon>
-        算法仪表盘
-      </div>
-      <div class="tools">
-        <el-button size="large" round @click="router.back()">
-          <el-icon><ArrowLeft /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </header>
+
 
     <div class="page-wrap" v-loading="loading">
       <div v-if="error" class="elder-card">
@@ -70,13 +49,13 @@ onMounted(load)
       <template v-if="data">
         <!-- 页首 -->
         <div class="elder-card dash-hero">
-          <ShieldMark :size="64" tone="brand" glyph="pill" />
+          <ShieldMark :size="64" />
           <div>
-            <div class="dash-title">四大引擎全部本地运行</div>
+            <div class="dash-title">{{ data.runtime.all_local ? '本地识药与离线问答' : '已启用在线模型' }}</div>
             <div class="dash-sub">
               OCR 识药 · 说明书解析 · 相互作用规则引擎 · 向量检索问答
               <br />
-              弱网/离线可用，老人用药数据不出设备
+              {{data.runtime.all_local ? '朗读优先使用本机语音合成' : '问答和说明书文字可能发送至外部服务'}}
             </div>
           </div>
           <el-button size="large" round class="dash-speak" @click="announce">
@@ -145,13 +124,15 @@ onMounted(load)
         <div class="elder-card" v-if="data.offline_eval && data.offline_eval.available">
           <div class="elder-card-title">
             <el-icon><TrendCharts /></el-icon>
-            全量评估结论
+            内置规则一致性与模拟文字测试
             <span class="src-hint">离线脚本</span>
           </div>
           <table class="metric-table">
             <tbody>
               <tr>
-                <td class="k">测试组合总数</td>
+                <td class="k">已触发规则</td><td>{{data.offline_eval.coverage}}</td></tr>
+              <tr><td class="k">正确且接受 / 全部</td><td>{{data.offline_eval.accepted}}（20% 字符扰动）</td></tr>
+              <tr><td class="k">测试组合总数</td>
                 <td class="v">{{ data.offline_eval.combos }} 种（药库两两全组合）</td>
               </tr>
               <tr>
@@ -172,12 +153,12 @@ onMounted(load)
               </tr>
               <tr>
                 <td class="k">模糊匹配增益</td>
-                <td class="v ok">{{ data.offline_eval.noise_gain }}（OCR 噪声下）</td>
+                <td class="v ok">{{ data.offline_eval.noise_gain }}（模拟文字扰动下）</td>
               </tr>
             </tbody>
           </table>
           <p class="dash-note">
-            数据来源：<b>{{ data.offline_eval.source }}</b>，由 <b>{{ data.offline_eval.script }}</b> 固定随机种子跑出，可复现。
+            预期值与程序共用规则库，未经过独立临床验证。模拟文字测试不代表真实拍照表现。<b>{{ data.offline_eval.source }}</b>，由 <b>{{ data.offline_eval.script }}</b> 固定随机种子跑出，可复现。
           </p>
         </div>
 
@@ -223,8 +204,8 @@ onMounted(load)
                 <td class="v">{{ data.runtime.rag_top_k }}</td>
               </tr>
               <tr>
-                <td class="k">数据是否出本机</td>
-                <td class="v ok">{{ data.runtime.all_local ? '否，全部本地运行' : '部分依赖外部服务' }}</td>
+                <td class="k">问答与说明书模型</td>
+                <td class="v ok">{{ data.runtime.all_local ? '本机运行' : '已启用在线服务' }}</td>
               </tr>
             </tbody>
           </table>

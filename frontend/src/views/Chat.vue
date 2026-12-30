@@ -1,207 +1,124 @@
 <script setup>
-import { ref, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ref, nextTick, onBeforeUnmount } from 'vue'
 import { askQuestion } from '@/api'
-import { speak, listenOnce } from '@/utils/speech'
+import { speak, stopSpeak } from '@/utils/speech'
+import Artwork from '@/components/Artwork.vue'
+import LineIcon from '@/components/LineIcon.vue'
 
-const question = ref('')
-const asking = ref(false)
-const listening = ref(false)
-const chatList = ref([
-  { role: 'assistant', content: '您好，我是您的用药小助手。吃药上有不明白的，打字或按住下方麦克风问我，我都会念给您听。' },
-])
-const chatBox = ref(null)
+const question=ref('')
+const waiting=ref(false)
+const entries=ref([])
+const error=ref('')
+const input=ref(null)
+const recent=ref(null)
+const suggestions=['药品开封后怎样保存？','看说明书要注意哪些地方？','漏服了药怎么办？','吃华法林要注意什么？']
+let active=true
+onBeforeUnmount(()=>{active=false;stopSpeak()})
 
-const quickQuestions = [
-  '降压药什么时候吃最好？',
-  '漏服了药怎么办？',
-  '感冒灵能和退烧药一起吃吗？',
-  '吃华法林要注意什么？',
-]
-
-async function ask(q) {
-  const text = (q || question.value).trim()
-  if (!text) return
-  question.value = ''
-  chatList.value.push({ role: 'user', content: text })
-  asking.value = true
-  scrollToBottom()
-  try {
-    const history = chatList.value.slice(-6).map((c) => ({ role: c.role, content: c.content }))
-    const { data } = await askQuestion(text, history)
-    chatList.value.push({
-      role: 'assistant',
-      content: data.answer,
-      sources: data.sources,
-      mode: data.mode,
-    })
-    speak(data.answer.replace(/[#*【】]/g, ''))
-  } catch (e) {
-    chatList.value.push({ role: 'assistant', content: '网络开小差了，请稍后再问一次。' })
-  } finally {
-    asking.value = false
-    scrollToBottom()
-  }
+async function ask(value){
+  const text=value.trim()
+  if(!text || waiting.value)return
+  stopSpeak()
+  const history=entries.value.slice(-2).flatMap(entry=>[
+    {role:'user',content:entry.question},{role:'assistant',content:entry.answer}
+  ])
+  question.value=''
+  error.value=''
+  waiting.value=true
+  try{
+    const {data}=await askQuestion(text,history)
+    if(!active)return
+    entries.value.push({question:text,...data})
+    await nextTick()
+    recent.value?.firstElementChild?.scrollIntoView({block:'start'})
+    speak(data.answer.replace(/[#*【】]/g,''))
+  }catch{
+    question.value=text
+    error.value='暂时无法获取回答，问题已保留，请稍后重试。'
+  }finally{ waiting.value=false }
 }
-
-function startListen() {
-  if (listening.value) return
-  listening.value = true
-  listenOnce({
-    onResult: (text) => {
-      question.value = text
-      ask(text)
-    },
-    onEnd: () => (listening.value = false),
-    onError: (msg) => {
-      listening.value = false
-      ElMessage.warning(msg)
-    },
-  })
+function onEnter(e){
+  if(e.isComposing || e.keyCode===229 || e.shiftKey) return
+  e.preventDefault()
+  ask(question.value)
 }
-
-function scrollToBottom() {
-  nextTick(() => {
-    if (chatBox.value) chatBox.value.scrollTop = chatBox.value.scrollHeight
-  })
+function reset(){
+  entries.value=[]
+  error.value=''
+  question.value=''
+  stopSpeak()
+  input.value?.focus()
 }
 </script>
-
 <template>
-  <div style="display: flex; flex-direction: column; height: 100vh">
-    <header class="top-bar">
-      <div class="title">
-        <el-icon style="font-size: 30px"><ChatDotRound /></el-icon>
-        用药问答
+  <main class="page-wrap questions">
+    <section class="directory">
+      <div class="ask-heading">
+        <h2>{{entries.length ? '继续提问' : '想问什么？'}}</h2>
+        <Artwork v-if="!entries.length" scene="ask"/>
+        <button v-else :disabled="waiting" class="quiet" @click="reset">清空对话</button>
       </div>
-      <div class="tools">
-        <el-button size="large" round @click="$router.back()">
-          <el-icon><ArrowLeft /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </header>
-
-    <!-- 对话区 -->
-    <div ref="chatBox" style="flex: 1; overflow-y: auto; padding: 16px; max-width: 900px; width: 100%; margin: 0 auto">
-      <div v-for="(m, i) in chatList" :key="i" :style="{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start', marginBottom: '14px' }">
-        <div :style="{
-          maxWidth: '82%',
-          padding: '14px 18px',
-          borderRadius: '16px',
-          fontSize: 'var(--fs-body)',
-          lineHeight: '1.7',
-          whiteSpace: 'pre-wrap',
-          background: m.role === 'user' ? 'var(--primary)' : 'var(--card-bg)',
-          color: m.role === 'user' ? 'var(--text-on-primary)' : 'var(--text)',
-          boxShadow: '0 2px 8px var(--shadow)',
-        }">
-          {{ m.content }}
-          <!-- 来源引用：可溯源是抗幻觉的关键，做成可点开的高亮块 -->
-          <div v-if="m.sources && m.sources.length" class="src-block">
-            <div class="src-head">
-              <el-icon><Collection /></el-icon>
-              知识库来源（{{ m.sources.length }} 条命中）
-            </div>
-            <div class="src-list">
-              <div v-for="(s, si) in m.sources" :key="si" class="src-item">
-                <span class="src-idx">{{ si + 1 }}</span>
-                <span class="src-name">{{ s.source }}</span>
-                <span class="src-title">{{ s.title }}</span>
-                <span class="src-score" :class="s.score >= 0.5 ? 'strong' : 'weak'">
-                  相似度 {{ s.score.toFixed(3) }}
-                </span>
-              </div>
-            </div>
-          </div>
+      <form @submit.prevent="ask(question)">
+        <textarea v-model="question" ref="input" rows="3" maxlength="600" aria-label="输入用药问题"
+          placeholder="例如，药品开封后怎么保存？" :disabled="waiting" @keydown.enter="onEnter"></textarea>
+        <div class="send-row">
+          <span>请勿填写个人信息</span>
+          <button type="submit" :disabled="waiting||!question.trim()">{{waiting?'查询中…':'提问'}} <LineIcon name="arrow" :size="22"/></button>
         </div>
+      </form>
+      <p v-if="error" role="alert">{{error}}</p>
+    </section>
+    <p v-if="waiting" role="status">正在查找相关资料…</p>
+    <section v-if="entries.length" ref="recent" aria-label="问答记录">
+      <article class="answer" v-for="(m,i) in [...entries].reverse()" :key="entries.length-i">
+        <div class="question">{{m.question}}</div>
+        <p>{{m.answer}}</p>
+        <div class="actions between">
+          <details v-if="m.sources?.length">
+            <summary>参考资料（{{m.sources.length}}）</summary>
+            <div v-for="(s,index) in m.sources" :key="index">{{s.source}} · {{s.title}}</div>
+          </details>
+          <button class="quiet" @click="speak(m.answer)"><LineIcon name="listen" :size="22"/>朗读回答</button>
+        </div>
+      </article>
+    </section>
+    <section v-else class="frequent">
+      <h2>常见问题</h2>
+      <div class="directory">
+        <button v-for="s in suggestions" :key="s" class="topic" :disabled="waiting" @click="ask(s)">
+          {{s}}<LineIcon name="next" :size="20"/>
+        </button>
       </div>
-      <div v-if="asking" class="muted" style="font-size: var(--fs-body); padding: 10px; display: flex; align-items: center; gap: 8px">
-        <el-icon class="is-loading"><Loading /></el-icon>
-        正在思考…
-      </div>
-    </div>
-
-    <!-- 快捷问题 -->
-    <div style="padding: 0 16px 8px; max-width: 900px; width: 100%; margin: 0 auto">
-      <div style="display: flex; gap: 10px; flex-wrap: wrap">
-        <el-button v-for="q in quickQuestions" :key="q" round size="large" style="font-size: var(--fs-small)" @click="ask(q)">{{ q }}</el-button>
-      </div>
-    </div>
-
-    <!-- 输入区 -->
-    <div style="padding: 12px 16px; background: var(--card-bg); border-top: 1px solid var(--border); max-width: 900px; width: 100%; margin: 0 auto">
-      <div style="display: flex; gap: 10px">
-        <el-input
-          v-model="question"
-          size="large"
-          style="font-size: var(--fs-body)"
-          placeholder="打字提问，或点右边麦克风说话"
-          @keyup.enter="ask()"
-        />
-        <el-button size="large" :type="listening ? 'danger' : 'primary'" style="min-width: 60px" @click="startListen">
-          <el-icon style="font-size: 22px" class="mic-pulse" :class="{ recording: listening }">
-            <Microphone v-if="!listening" />
-            <VideoPause v-else />
-          </el-icon>
-        </el-button>
-        <el-button type="danger" size="large" class="el-button--elder" style="min-width: 90px" :loading="asking" @click="ask()">发送</el-button>
-      </div>
-    </div>
-  </div>
+    </section>
+    <p class="footnote">回答仅供参考，涉及个人用药请咨询医生或药师。</p>
+  </main>
 </template>
-
 <style scoped>
-.mic-pulse.recording {
-  animation: mic-blink 1s ease-in-out infinite;
+.questions>.directory,.answer{padding:clamp(17px,3vw,30px)}
+.ask-heading,.send-row,.topic{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ask-heading{margin-bottom:18px}
+.ask-heading svg{width:145px;margin:-11px 0}
+h2{font-size:var(--fs-h2);color:var(--ink);margin:0}
+.ask-heading h2{font-size:var(--fs-h1)}
+textarea{display:block;width:100%;box-sizing:border-box;padding:16px 18px;border:1.5px solid #94b5a7;color:var(--text);font-size:var(--fs-body);line-height:1.6;border-radius:14px;background:#f9fbf9;resize:vertical;min-height:105px}
+textarea::placeholder{color:#5e7069}
+.send-row{margin-top:16px;font-size:var(--fs-small);color:var(--text-secondary)}
+.send-row button{display:flex;align-items:center;justify-content:center;gap:10px;border:none;background:var(--primary);color:white;min-height:48px;padding:10px 22px;border-radius:12px;font-size:var(--elder-font);font-weight:bold;white-space:nowrap}
+.send-row button:disabled{background:#dbe6e0;color:#52665c}
+.frequent{margin-top:26px}
+.frequent h2{margin:0 0 14px}
+.topic{padding:17px 24px;background:none;border:0;width:100%;text-align:left;font-size:var(--fs-body)}
+.topic:hover{background:#eef6f0}
+.topic+.topic{border-top:1px solid var(--border)}
+.answer{background:white;margin-top:20px;border-radius:18px;border:1px solid var(--border);overflow-wrap:anywhere}
+.answer p{white-space:pre-wrap;line-height:1.85;font-size:var(--fs-body)}
+.answer .actions{margin-bottom:0}
+.question{font-weight:700;color:var(--primary-strong);font-size:var(--fs-h2)}
+details{font-size:var(--fs-small);color:var(--text-secondary)}
+@media(max-width:550px){
+  .ask-heading h2{font-size:var(--fs-h2)}
+  .ask-heading svg{width:78px}
+  .topic{padding:16px}
+  .send-row button{padding:10px 15px}
 }
-@keyframes mic-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-/* ---- 来源引用块：证明答案有出处，抗幻觉 ---- */
-.src-block {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 2px dashed var(--border-strong);
-}
-.src-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--info-strong);
-  margin-bottom: 8px;
-}
-.src-list { display: flex; flex-direction: column; gap: 6px; }
-.src-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: var(--fs-small);
-  background: var(--info-light);
-  border-left: 4px solid var(--info);
-  border-radius: 8px;
-  padding: 7px 10px;
-}
-.src-idx {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--info);
-  color: #fff;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.src-name { font-weight: 700; color: var(--info-strong); }
-.src-title { color: var(--text-secondary); }
-.src-score { margin-left: auto; font-weight: 700; }
-.src-score.strong { color: var(--safe-strong); }
-.src-score.weak { color: var(--text-faint); }
 </style>

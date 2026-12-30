@@ -1,9 +1,0 @@
-﻿PS版本: 5.1.26100.7462
-PS路径: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
-当前用户: LAPTOP-25C6S2NS\16021
-完整性: Mandatory Label\Low Mandatory Level 标签   S-1-16-4096
-默认语音: []
-语音数量: 3
-  - Microsoft Huihui Desktop | zh-CN | Enabled=False
-  - Microsoft Zira Desktop | en-US | Enabled=False
-  - Microsoft David Desktop | en-US | Enabled=False

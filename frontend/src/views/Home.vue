@@ -1,201 +1,100 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { todaySchedule } from '@/api'
-import { speak } from '@/utils/speech'
-import ShieldMark from '@/components/ShieldMark.vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { getCurrentElder } from '@/utils/elder'
+import { speak } from '@/utils/speech'
+import { todaySchedule } from '@/api'
+import LineIcon from '@/components/LineIcon.vue'
+import ShieldMark from '@/components/ShieldMark.vue'
+import Artwork from '@/components/Artwork.vue'
 
-const router = useRouter()
-const route = useRoute()
-const today = ref(null)
-const currentElder = ref(getCurrentElder())
-
-const menus = [
-  { key: 'recognize', icon: 'Camera', title: '拍照认药', desc: '拍药盒，告诉您是什么药、怎么吃', color: 'var(--primary)' },
-  { key: 'instruction', icon: 'Reading', title: '读说明书', desc: '拍说明书，变成大字语音讲解', color: 'var(--info)' },
-  { key: 'box', icon: 'FirstAidKit', title: '我的药箱', desc: '多种药一起吃，先查冲突', color: 'var(--safe)' },
-  { key: 'schedule', icon: 'AlarmClock', title: '今日用药', desc: '今天该吃什么药，按时打卡', color: 'var(--warn)' },
-  { key: 'chat', icon: 'ChatDotRound', title: '用药问答', desc: '不明白随时问，语音也行', color: 'var(--purple)' },
-  { key: 'family', icon: 'User', title: '家属守护', desc: '子女远程看爸妈吃药情况', color: 'var(--teal)' },
-]
-
-function go(key) {
-  speak(menus.find((m) => m.key === key).title)
-  router.push(`/${key}`)
+const elder = getCurrentElder()
+const hour = ref(new Date().getHours())
+const greeting = computed(()=>hour.value < 5 ? '您好' : hour.value < 12 ? '早上好' : hour.value < 14 ? '中午好' : hour.value < 18 ? '下午好' : '晚上好')
+const note = ref('')
+async function refresh(){
+  hour.value=new Date().getHours()
+  if(!elder.user_id) return
+  try{
+    const {data}=await todaySchedule(elder.user_id)
+    note.value=[data.timeline.some(t=>t.state==='review') && '旧计划待核对，暂未开启提醒', data.draft && '有新的家属时间建议'].filter(Boolean).join('。')
+  } catch { note.value='' }
 }
-
-onMounted(async () => {
-  currentElder.value = getCurrentElder()
-  if (route.query.auto === '1') {
-    speak('欢迎使用银龄药盾。我可以帮您认药、读说明书、检查药物冲突、提醒按时吃药。')
-  }
-  try {
-    const { data } = await todaySchedule(currentElder.value.user_id)
-    today.value = data
-  } catch (e) {
-    /* 后端未启动时静默 */
-  }
-})
+let timer
+onMounted(()=>{refresh();timer=setInterval(refresh,20000)})
+onUnmounted(()=>clearInterval(timer))
+function readPage(){
+  speak(greeting.value+'，'+elder.name+'。'+note.value+'。拍照助手，可以认药盒、读说明书。用药问答，可以打字提问。请点下方的我的，登录或查看个人档案和今日用药。')
+}
 </script>
 
 <template>
-  <div>
-    <header class="top-bar">
-      <div class="title">
-        <el-icon style="font-size: 30px"><FirstAidKit /></el-icon>
-        银龄药盾
-      </div>
-      <div class="tools">
-        <el-button size="large" round @click="router.push('/?auto=1')">
-          <el-icon><Headset /></el-icon>
-          播报功能
-        </el-button>
-      </div>
-    </header>
-
-    <div class="page-wrap">
-      <!-- 今日概览 -->
-      <div class="elder-card" v-if="today && today.total > 0" style="background: linear-gradient(135deg, var(--card-bg), var(--primary-light))">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px">
-          <div>
-            <div class="elder-card-title">
-              <el-icon><AlarmClock /></el-icon>
-              今日用药
-            </div>
-            <p style="margin: 0; font-size: var(--fs-body)">
-              今天共 <b style="color: var(--primary)">{{ today.total }}</b> 次，
-              已完成 <b style="color: var(--safe-strong)">{{ today.taken }}</b> 次
-            </p>
-          </div>
-          <el-button type="danger" size="large" class="el-button--elder" @click="go('schedule')">去吃药</el-button>
-        </div>
-      </div>
-
-      <!-- 欢迎语 + 盾牌标识 -->
-      <div class="elder-card hero-card">
-        <ShieldMark :size="86" tone="brand" glyph="pill" />
-        <div class="hero-text">
-          <h2 class="hero-title">药认不清？字看不清？怕吃错？</h2>
-          <p class="hero-sub">拍一拍，问一问，银龄药盾守护您</p>
-        </div>
-      </div>
-
-      <!-- 功能入口 -->
-      <el-row :gutter="16">
-        <el-col :xs="12" :sm="8" v-for="m in menus" :key="m.key">
-          <div class="elder-card menu-card" @click="go(m.key)" :style="{ borderTop: `6px solid ${m.color}`, cursor: 'pointer' }">
-            <div class="menu-icon-wrap" :style="{ color: m.color }">
-              <el-icon :size="46"><component :is="m.icon" /></el-icon>
-            </div>
-            <div class="menu-title">{{ m.title }}</div>
-            <div class="menu-desc">{{ m.desc }}</div>
-          </div>
-        </el-col>
-      </el-row>
-
-      <div class="faint" style="text-align: center; font-size: var(--fs-small); margin-top: 10px">
-        银龄药盾仅供用药提醒参考，不构成医疗建议，具体用药请遵医嘱
-      </div>
-
-      <!-- 底部入口：老人档案 + 算法仪表盘 -->
-      <div class="entry-row">
-        <div class="entry-card entry-elder" @click="router.push('/elders')">
-          <el-icon><UserFilled /></el-icon>
-          <div>
-            <div class="entry-title">老人档案</div>
-            <div class="entry-sub">当前：{{ currentElder.name }}</div>
-          </div>
-        </div>
-        <div class="entry-card entry-dash" @click="router.push('/dashboard')">
-          <el-icon><DataAnalysis /></el-icon>
-          <div>
-            <div class="entry-title">算法仪表盘</div>
-            <div class="entry-sub">查看引擎实测数据</div>
-          </div>
-        </div>
-      </div>
+  <main class="shell landing">
+    <div class="page-heading">
+      <h1>{{greeting}}，{{elder.name}}</h1>
+      <button class="quiet" @click="readPage"><LineIcon name="listen" :size="24"/>朗读</button>
     </div>
-  </div>
+    <router-link v-if="note" to="/schedule" class="note-link">{{note}}<LineIcon name="next" :size="18"/></router-link>
+    <div class="features">
+      <router-link class="feature capture" to="/photo">
+        <div class="feature-copy">
+          <h2>拍照助手</h2>
+          <p>拍照认药，读说明书</p>
+          <span class="cta">去拍照<LineIcon name="arrow" :size="24"/></span>
+        </div>
+        <Artwork scene="photo"/>
+      </router-link>
+      <router-link class="feature ask" to="/chat">
+        <div class="feature-copy">
+          <h2>用药问答</h2>
+          <p>打字查询用药知识</p>
+          <span class="cta">去提问<LineIcon name="arrow" :size="24"/></span>
+        </div>
+        <Artwork scene="ask"/>
+      </router-link>
+    </div>
+    <p class="footnote"><ShieldMark :size="20"/>仅供用药参考，具体用药请遵医嘱</p>
+  </main>
 </template>
 
 <style scoped>
-.menu-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px var(--shadow);
-  transition: all 0.2s;
+.note-link{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--warn-strong);font-size:var(--fs-small);padding:12px 18px;background:var(--warn-light);margin:0 0 16px;border-radius:12px}
+.features{display:grid;gap:clamp(16px,2.6vh,28px)}
+.feature{border-radius:26px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(218px,28vh,282px);padding:28px 6%;box-sizing:border-box;color:var(--ink)}
+.capture{background:#d9eee5;--accent:#0b6252}
+.ask{background:#fceccd;color:#533823;--accent:#88441f}
+.art{width:46%;height:95%;position:absolute;right:3.8%;top:2%;z-index:-1;transition:transform .24s ease}
+.feature h2{font-size:calc(var(--fs-h1) * 1.27);line-height:1.24;letter-spacing:.04em;margin:0;font-weight:750}
+.feature p{margin:10px 0 0;font-size:var(--fs-body);color:var(--accent);font-weight:500;line-height:1.55}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:22px;padding:0 23px;min-height:52px;margin-top:clamp(20px,3.4vh,34px);background:var(--accent);color:#fff;font-weight:650;font-size:var(--fs-body);border-radius:14px}
+.ask .cta{color:var(--accent);background:transparent;box-shadow:inset 0 0 0 2px var(--accent)}
+.feature-copy{max-width:56%}
+@media(hover:hover){
+  .feature:hover .art{transform:translateY(-4px) scale(1.025)}
+  .feature:hover .cta{background:#06483d;color:white}
+  .ask:hover .cta{background:var(--accent)}
 }
-.menu-icon-wrap {
-  font-size: 46px;
-  text-align: center;
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media(max-height:820px) and (min-width:651px){
+  .feature{padding-block:18px;min-height:clamp(178px,26dvh,210px)}
+  .feature h2{font-size:calc(var(--fs-h1) * 1.15)}
+  .cta{margin-top:16px}
+  .footnote{margin-top:18px}
 }
-.menu-title {
-  font-size: var(--fs-h2);
-  font-weight: 700;
-  text-align: center;
-  margin: 8px 0 4px;
+@media(max-width:650px){
+  .feature{min-height:clamp(187px,26vh,235px);padding:24px 5.5%;border-radius:20px}
+  .feature h2{font-size:var(--fs-h1)}
+  .feature p{font-size:var(--fs-small);margin:8px 0 0;text-wrap:balance}
+  .feature-copy{max-width:60%}
+  .art{width:46%;right:.5%;top:10%;height:83%}
+  .cta{min-height:46px;margin-top:22px;padding:0 16px;gap:13px;font-size:var(--elder-font);border-radius:12px}
 }
-.menu-desc {
-  font-size: var(--fs-small);
-  color: var(--text-secondary);
-  text-align: center;
+@media(max-width:510px){
+  .art{top:auto;bottom:5%;right:1%;width:48%;height:49%}
+  .feature-copy{max-width:100%}
+  .feature p{max-width:100%}
+  .cta{margin-top:34px}
 }
-
-/* ---- 首屏记忆点：盾牌 + 主色渐变 ---- */
-.hero-card {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background: linear-gradient(135deg, var(--card-bg), var(--primary-light));
-  border-left: 8px solid var(--primary);
+@media(max-width:350px){
+  .art{height:43%;bottom:5%;width:42%}
+  .feature h2{font-size:var(--fs-h2)}
 }
-.hero-text { flex: 1; }
-.hero-title {
-  margin: 0 0 8px;
-  font-size: var(--fs-h1);
-  font-weight: 800;
-  color: var(--primary-strong);
-  line-height: 1.4;
-}
-.hero-sub { margin: 0; font-size: var(--fs-body); color: var(--text-secondary); }
-
-/* ---- 底部入口：老人档案 / 算法仪表盘 ---- */
-.entry-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 14px;
-}
-@media (max-width: 560px) {
-  .entry-row { grid-template-columns: 1fr; }
-}
-.entry-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 2px dashed;
-  cursor: pointer;
-  font-size: 26px;
-}
-.entry-title { font-size: var(--fs-body); font-weight: 700; }
-.entry-sub { font-size: var(--fs-small); font-weight: 500; margin-top: 2px; }
-
-.entry-elder {
-  color: var(--safe-strong);
-  background: var(--safe-light);
-  border-color: var(--safe);
-}
-.entry-elder:hover { background: #d9f0e2; }
-.entry-dash {
-  color: var(--info-strong);
-  background: var(--info-light);
-  border-color: var(--info);
-}
-.entry-dash:hover { background: #dceaf6; }
 </style>

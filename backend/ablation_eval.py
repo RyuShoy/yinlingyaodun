@@ -94,8 +94,9 @@ def main():
 
     # 噪声鲁棒性 + 消融（精确 vs 精确+模糊）
     noise_rows = []
+    gates = []
     for rate in NOISE_RATES:
-        full_hit = exact_hit = 0
+        full_hit = exact_hit = accepted = correct = 0
         total = 0
         for alias, did in all_queries:
             for t in range(TRIALS):
@@ -104,8 +105,12 @@ def main():
                 res = matcher.match(noisy)
                 if res and res[0].drug_id == did:
                     full_hit += 1
-                if did in match_exact(matcher, noisy):
+                if matcher.accepted(res):
+                    accepted += 1
+                    correct += res[0].drug_id == did
+                if match_exact(matcher, noisy)[:1] == [did]:
                     exact_hit += 1
+        gates.append((rate, total, accepted, correct))
         noise_rows.append((rate, exact_hit / total, full_hit / total))
         print(f"  噪声{rate:.0%}: 仅精确 top1={exact_hit/total:6.1%}  精确+模糊 top1={full_hit/total:6.1%}")
 
@@ -139,14 +144,16 @@ def main():
             else:
                 negatives.append((ids[i], ids[j]))
 
+    triggered = set()
     pair_recall = rule_recall = sev_correct = 0
     total_rules = 0
     sev_dist = {}
     for a, b, rules, dups in positives:
         res = checker.check([a, b])
         got_ids = {c["rule_id"] for c in res["conflicts"]}
+        triggered.update(got_ids)
         exp_ids = {r["id"] for r in rules} | {f"dup_{ing}" for ing in dups}
-        if exp_ids <= got_ids:
+        if exp_ids == got_ids:
             pair_recall += 1
         total_rules += len(exp_ids)
         rule_recall += len(exp_ids & got_ids)
@@ -177,6 +184,7 @@ def main():
 
     check_ms = sum(check_lat) / len(check_lat) * 1000
 
+    all_rules = {r["id"] for r in checker.pair_rules} | {"dup_" + x for x in checker.duplicate_rules}
     # ============ 报告 ============
     lines = [
         "# 算法量化评估报告",
@@ -185,7 +193,7 @@ def main():
         "",
         "## A. 识药匹配引擎",
         "",
-        "### A1. 四级别名识别率（无噪声，别名嵌入真实说明书上下文）",
+        "### A1. 四级别名识别率（无噪声，别名加固定模拟上下文）",
         "",
         "| 别名级别 | 查询数 | Top-1 | Top-3 |",
         "|----------|--------|-------|-------|",
@@ -207,7 +215,16 @@ def main():
         "",
         f"共 {len(all_queries)} 个别名查询 × {TRIALS} 次随机扰动 × {len(NOISE_RATES)} 档噪声。",
         "",
+        "### A3. 按实际拒识策略统计（模拟文字，未经过相机、OCR 或条码核验）",
+        "",
+        "| 噪声率 | 样本数 | 接受 | 拒识 | 正确且接受 / 全部 | 接受中正确率 |",
+        "|---|---|---|---|---|---|",
+        *[f"| {rate:.0%} | {n} | {a} | {n-a} | {c}/{n} = {c/n:.1%} | {c/max(a,1):.1%} |" for rate,n,a,c in gates],
+        "",
         "## B. 冲突检测引擎",
+        "",
+        "仅检验程序与内置规则的一致性。预期值来自同一规则库，无法代表临床准确率。",
+        f"独立规则覆盖 {len(triggered)}/{len(all_rules)}。未触发条目 {'、'.join(sorted(all_rules-triggered))}。",
         "",
         f"对药库全部 {n_pairs} 种两两组合（C({len(ids)},2)）逐一检测：",
         "",
@@ -229,7 +246,7 @@ def main():
         f"| 冲突检测（两药组合） | {check_ms:.2f} ms |",
     ]
 
-    out = Path(__file__).resolve().parent.parent / "项目资料" / "docs" / "算法量化评估.md"
+    out = Path(__file__).resolve().parent.parent / "docs" / "算法量化评估.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n[完成] 报告已写入: {out}")

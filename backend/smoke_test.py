@@ -6,6 +6,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import tempfile
+from core.config import settings
+sandbox = tempfile.TemporaryDirectory()
+settings.DB_PATH = Path(sandbox.name) / "smoke.db"
+settings.CHROMA_PERSIST_DIR = Path(sandbox.name) / "vectors"
+settings.LLM_API_KEY = ""
 import cv2
 import numpy as np
 
@@ -107,6 +113,8 @@ check("优甲乐+钙尔奇-检出间隔提示", any(
 print("\n[4] RAG知识库")
 from rag import store
 
+import chromadb
+store._COLLECTION = chromadb.EphemeralClient().get_or_create_collection("drug_knowledge")
 count = store.initialize()
 check("知识库构建", count > 90, f"count={count}")
 hits = store.query("降压药什么时候吃比较好")
@@ -120,7 +128,8 @@ from rag.chain import RAGChain
 chain = RAGChain()
 ans = chain.ask("我漏服了降压药怎么办？")
 check("问答-有回答", len(ans["answer"]) > 30)
-check("问答-带来源", len(ans["sources"]) > 0)
+check("漏服问题不生成个人指令", ans["mode"] == "safety")
+check("问答-带来源", bool(chain.ask("吃华法林要注意什么？")["sources"]))
 print(f"  模式: {ans['mode']}")
 print(f"  回答片段: {ans['answer'][:70]}...")
 
@@ -129,18 +138,21 @@ print("\n[5] 服药日历")
 from core import schedule_db
 
 schedule_db.init_db()
-plan = schedule_db.add_plan("amlodipine", "苯磺酸氨氯地平片（络活喜）", "1片", ["08:00", "20:00"])
+from core import accounts
+import secrets
+account = accounts.register("smoke", secrets.token_urlsafe(16))
+uid = accounts.identity(account)["elder"]["user_id"]
+from datetime import datetime
+tp = datetime.now().strftime("%H:%M")
+plan = schedule_db.add_plan(uid,"amlodipine","测试剂量",[tp],"测试规格",True,[])
 check("创建服药计划", len(plan["id"]) == 12)
-sched = schedule_db.today_schedule()
-check("今日时间轴生成", sched["total"] >= 2)
-checkin = schedule_db.checkin(plan["id"], "08:00")
+sched = schedule_db.today_schedule(uid)
+check("今日时间轴生成", sched["total"] == 1)
+checkin = schedule_db.checkin(plan["id"], tp,uid,"taken",sched["date"])
 check("打卡成功", checkin["success"])
-sched2 = schedule_db.today_schedule()
-check("打卡后计数+1", sched2["taken"] == sched["taken"] + 1)
-summary = schedule_db.family_summary("668866")
-check("家属端-绑定码有效", summary is not None and summary["adherence"] is not None)
-check("家属端-时间轴", len(summary["timeline"]) >= 2)
-
+summary = schedule_db.family_summary(uid)
+check("家属端汇总", summary["taken"] == 1 and summary["adherence"]==100)
+check("家属端时间轴",len(summary["timeline"])==1)
 print("\n" + "=" * 56)
 print(f"结果: {PASS} 通过, {FAIL} 失败")
 print("=" * 56)

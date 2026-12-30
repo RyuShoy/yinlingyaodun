@@ -77,10 +77,10 @@ def _measure_latency() -> Dict[str, Any]:
 
 def _read_eval_report() -> Dict[str, Any]:
     """
-    读取 项目资料/docs/算法量化评估.md 的结论数字（该报告由 backend/ablation_eval.py 生成）。
+    读取 docs/算法量化评估.md 的结论数字（该报告由 backend/ablation_eval.py 生成）。
     只做粗解析，取不到就返回空，前端据此降级展示。
     """
-    report = Path(settings.BASE_DIR).parent / "项目资料" / "docs" / "算法量化评估.md"
+    report = Path(settings.BASE_DIR).parent / "docs" / "算法量化评估.md"
     if not report.exists():
         return {"available": False}
 
@@ -105,6 +105,8 @@ def _read_eval_report() -> Dict[str, Any]:
     result["false_positive_rate"] = grab(r"负样本误报率\s*\|\s*([^|]+)\|")
     result["combos"] = grab(r"组合总数\s*\|\s*([^|（]+)")
     result["noise_gain"] = grab(r"\|\s*20%\s*\|\s*[^|]+\|\s*[^|]+\|\s*(\+[\d.]+ pp)\s*\|")
+    result["coverage"] = grab(r"独立规则覆盖 ([0-9/]+)")
+    result["accepted"] = grab(r"\| 20% \| [0-9]+ \| [0-9]+ \| [0-9]+ \| ([^|]+)\|")
     return result
 
 
@@ -139,7 +141,7 @@ def metrics() -> Dict[str, Any]:
             "embedding_model": settings.EMBEDDING_MODEL,
             "embedder_ready": embedder_ready,
             "ocr_engine": "RapidOCR (onnxruntime CPU)",
-            "all_local": True,
+            "all_local": not llm_online,
             "rag_top_k": settings.RAG_TOP_K,
             "ocr_conf_threshold": settings.OCR_CONF_THRESHOLD,
             "match_score_threshold": settings.MATCH_SCORE_THRESHOLD,

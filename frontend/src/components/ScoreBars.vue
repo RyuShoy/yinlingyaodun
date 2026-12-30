@@ -36,7 +36,7 @@ function pct(score) {
     <div v-for="(c, i) in candidates" :key="c.drug_id || i" class="sb-row" :class="{ best: c.drug_id === bestId }">
       <div class="sb-name">
         {{ c.drug_name || c.name }}
-        <span v-if="c.drug_id === bestId" class="sb-hit">已确认</span>
+        <span v-if="c.drug_id === bestId" class="sb-hit">首位候选</span>
       </div>
       <div class="sb-track">
         <div class="sb-fill" :class="tier(c.score)" :style="{ width: pct(c.score) + '%' }"></div>
@@ -46,7 +46,7 @@ function pct(score) {
     </div>
 
     <p class="sb-note">
-      得分 ≥ {{ threshold }} 判定为识别成功；低于阈值只作候选供确认。
+      首位至少 {{threshold}} 分，且需领先第二位至少 5 分。候选仍需对照实物核实。
       精确命中 100 分，模糊匹配按相似度折算（上限 80 分）。
     </p>
   </div>

@@ -9,7 +9,7 @@
   Microsoft Huihui Desktop，无需联网。
 
 接口：
-  GET /api/tts?text=...&rate=-2    →  audio/wav
+  POST /api/tts    →  audio/wav
   GET /api/tts/voices              →  本机语音列表
   GET /api/tts/selftest            →  全链路自检（含详细报错，排查用）
 """
@@ -76,9 +76,12 @@ def _run_ps(script: str, timeout: int = 40, cwd: Optional[Path] = None) -> str:
       2. **显式指定 UTF-8**：Windows PowerShell 的 `*>` 默认写 UTF-16LE，
          按 UTF-8 读会得到「M\\u0000i\\u0000c」这种乱码。
     """
-    d = cwd or Path(tempfile.mkdtemp())
+    if cwd is None:
+        with tempfile.TemporaryDirectory() as tmp:
+            return _run_ps(script, timeout, Path(tmp))
+    d = cwd
     out = d / "_ps_out.txt"
-    full = f"& {{ {script} }} *>&1 | Out-File -FilePath '{out}' -Encoding utf8"
+    full = f"& {{ {script} }} *>&1 | Out-File -FilePath '_ps_out.txt' -Encoding utf8"
     try:
         subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", full],
@@ -102,7 +105,8 @@ def _synthesize(text: str, rate: int) -> Tuple[Optional[bytes], str]:
     if os.name != "nt":
         return None, f"当前系统不是 Windows（{sys.platform}），本接口依赖 Windows SAPI"
 
-    safe = text.replace("'", "''").replace("\r", " ").replace("\n", " ")
+    import base64
+    safe = base64.b64encode(text.encode("utf-8")).decode("ascii")
     details = []
 
     for base in _out_dirs():
@@ -112,25 +116,26 @@ def _synthesize(text: str, rate: int) -> Tuple[Optional[bytes], str]:
             details.append(f"{base}: 目录不可用 ({type(e).__name__})")
             continue
 
-        d = Path(tempfile.mkdtemp(dir=str(base)))
-        wav = d / "out.wav"
-        script = (
-            "Add-Type -AssemblyName System.Speech;"
-            "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
-            f"$s.Rate = {rate};"
-            f"$s.SetOutputToWaveFile('{wav}');"
-            f"$s.Speak('{safe}');"
-            "$s.Dispose();"
-        )
-        ps_out = _run_ps(script, cwd=d)
+        with tempfile.TemporaryDirectory(dir=str(base)) as tmp:
+            d = Path(tmp)
+            wav = d / "out.wav"
+            script = (
+                "Add-Type -AssemblyName System.Speech;"
+                "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer;"
+                f"$s.Rate = {rate};"
+                "$s.SetOutputToWaveFile([IO.Path]::Combine($pwd.Path,'out.wav'));"
+                f"$s.Speak([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('{safe}')));"
+                "$s.Dispose();"
+            )
+            ps_out = _run_ps(script, cwd=d)
 
-        size = wav.stat().st_size if wav.is_file() else -1
-        if size > 44:
-            return wav.read_bytes(), f"OK {base}"
-        details.append(
-            f"{base}: wav={'有' if size >= 0 else '无'} 大小={size} "
-            f"ps输出={ps_out.strip()[:300]!r}"
-        )
+            size = wav.stat().st_size if wav.is_file() else -1
+            if size > 44:
+                return wav.read_bytes(), f"OK {base}"
+            details.append(
+                f"{base}: wav={'有' if size >= 0 else '无'} 大小={size} "
+                f"ps输出={ps_out.strip()[:300]!r}"
+            )
 
     return None, " | ".join(details)
 
@@ -149,10 +154,17 @@ def _cache_put(key: str, data: bytes) -> None:
         _cache.popitem(last=False)
 
 
-@router.get("/tts", summary="文字转语音（返回 WAV）")
-def tts(text: str = Query(..., description="要朗读的文字"),
-        rate: int = Query(DEFAULT_RATE, ge=-10, le=10, description="语速 -10~10"),
-        debug: int = Query(0, description="1 时在失败响应里附上详细诊断")):
+from pydantic import BaseModel, Field
+
+
+class Speech(BaseModel):
+    text: str
+    rate: int = Field(default=DEFAULT_RATE, ge=-10, le=10)
+
+
+@router.post("/tts")
+def tts(req: Speech):
+    text, rate, debug = req.text, req.rate, False
     text = (text or "").strip()
     if not text:
         return JSONResponse({"detail": "text 不能为空"}, status_code=400)
@@ -163,7 +175,7 @@ def tts(text: str = Query(..., description="要朗读的文字"),
     cached = _cache_get(key)
     if cached is not None:
         return Response(content=cached, media_type="audio/wav",
-                        headers={"Cache-Control": "public, max-age=86400"})
+                        headers={"Cache-Control": "no-store"})
 
     data, diag = _synthesize(text, rate)
     if data is None:
@@ -176,7 +188,7 @@ def tts(text: str = Query(..., description="要朗读的文字"),
 
     _cache_put(key, data)
     return Response(content=data, media_type="audio/wav",
-                    headers={"Cache-Control": "public, max-age=86400"})
+                    headers={"Cache-Control": "no-store"})
 
 
 @router.get("/tts/voices", summary="列出本机可用语音")

@@ -3,7 +3,7 @@
 """
 
 from fastapi import APIRouter
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List
 
 from core.config import MEDICAL_DISCLAIMER
@@ -22,7 +22,7 @@ def get_checker() -> InteractionChecker:
 
 
 class CheckRequest(BaseModel):
-    drug_ids: List[str]
+    drug_ids: List[str] = Field(max_length=100)
 
 
 @router.post("/interaction/check")

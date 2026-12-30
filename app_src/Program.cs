@@ -3,9 +3,12 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Net.Http;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Text.Json;
+using System.Collections.Generic;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
@@ -30,6 +33,53 @@ namespace YinlingYaodun
         private Label _status;
         private Process _server;
         private bool _weStartedServer;
+        private readonly NotifyIcon _tray = new NotifyIcon();
+        private readonly System.Windows.Forms.Timer _clock = new System.Windows.Forms.Timer { Interval = 15000 };
+        private HashSet<string> _pending = new HashSet<string>();
+        private bool _checking;
+
+        private void RestoreWindow()
+        {
+            Show();
+            WindowState = FormWindowState.Normal;
+            Activate();
+        }
+
+        private async Task CheckReminders()
+        {
+            if (_checking || IsDisposed) return;
+            _checking = true;
+            try
+            {
+                // 只轮询此窗口登录账号的提醒。游客模式不发起个人数据请求。
+                var cookies = _web.CoreWebView2.CookieManager;
+                var url = BaseUrl + "/api/reminders";
+                var session = (await cookies.GetCookiesAsync(url)).FirstOrDefault(c => c.Name == "yl_session");
+                if (session == null) { _pending.Clear(); return; }
+                using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                req.Headers.Add("Cookie", "yl_session=" + session.Value);
+                req.Headers.Add("X-Yinling","ui");
+                using var resp = await Http.SendAsync(req);
+                if (resp.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    _pending.Clear();
+                    return;
+                }
+                resp.EnsureSuccessStatusCode();
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                var pending = new HashSet<string>();
+                foreach (var item in doc.RootElement.GetProperty("events").EnumerateArray())
+                    pending.Add(item.GetProperty("id").GetString());
+                if (!IsDisposed && !pending.IsSubsetOf(_pending) && !ContainsFocus &&
+                    (await cookies.GetCookiesAsync(url)).Any(c => c.Name == "yl_session" && c.Value == session.Value) &&
+                    !IsDisposed)
+                    _tray.ShowBalloonTip(10000, "银龄药盾", "有用药记录待核对，请打开应用确认。", ToolTipIcon.Info);
+                _pending = pending;
+            }
+            catch (Exception ex) { Log("提醒检查失败 " + ex.GetType().Name); }
+            finally { _checking = false; }
+        }
+
 
         /// <summary>启动日志：写在程序目录 logs\app.log，便于排查启动问题</summary>
         private static void Log(string msg)
@@ -48,7 +98,7 @@ namespace YinlingYaodun
         {
             _root = LocateRoot();
 
-            Text = "银龄药盾 —— AI 适老用药守护平台";
+            Text = "银龄药盾";
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(WindowWidth, WindowHeight);
             MinimumSize = new Size(480, 640);
@@ -60,7 +110,7 @@ namespace YinlingYaodun
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Microsoft YaHei UI", 14F),
-                ForeColor = Color.FromArgb(30, 95, 228),
+                ForeColor = Color.FromArgb(16, 101, 85),
                 Text = "银龄药盾 正在启动，请稍候……",
             };
             Controls.Add(_status);
@@ -194,14 +244,14 @@ namespace YinlingYaodun
             catch { }
         }
 
-        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+        private static readonly HttpClient Http = new HttpClient(new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(3) };
 
         private static async Task<bool> IsServerReadyAsync()
         {
             try
             {
                 using (var resp = await Http.GetAsync(BaseUrl + "/api/health"))
-                    return resp.IsSuccessStatusCode;
+                    return resp.IsSuccessStatusCode && (await resp.Content.ReadAsStringAsync()).Contains("2.1.0");
             }
             catch { return false; }
         }
@@ -245,7 +295,20 @@ namespace YinlingYaodun
             _web.CoreWebView2.Settings.IsStatusBarEnabled = false;
             _web.CoreWebView2.Settings.AreDevToolsEnabled = false;
 
+            // 每次打开桌面程序先显示游客首页，不恢复上次用户的会话。
+            _web.CoreWebView2.CookieManager.DeleteCookies("yl_session", BaseUrl + "/api/");
             _web.CoreWebView2.Navigate(BaseUrl);
+            _tray.Icon = Icon;
+            _tray.Text = "银龄药盾 · 双击打开";
+            _tray.DoubleClick += (s,e) => RestoreWindow();
+            _tray.BalloonTipClicked += (s,e) => RestoreWindow();
+            _tray.ContextMenuStrip = new ContextMenuStrip();
+            _tray.ContextMenuStrip.Items.Add("打开银龄药盾", null, (s,e) => RestoreWindow());
+            _tray.ContextMenuStrip.Items.Add("退出并停止提醒", null, (s,e) => Close());
+            _tray.Visible = true;
+            _clock.Tick += async (s,e) => await CheckReminders();
+            _clock.Start();
+            await CheckReminders();
         }
 
         /// <summary>
@@ -339,6 +402,9 @@ namespace YinlingYaodun
 
         private void OnClosing(object sender, FormClosingEventArgs e)
         {
+            _clock.Stop();
+            _clock.Dispose();
+            _tray.Dispose();
             try
             {
                 if (_web != null) { _web.Dispose(); _web = null; }

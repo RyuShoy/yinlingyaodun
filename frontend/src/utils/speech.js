@@ -1,5 +1,5 @@
 /**
- * 语音工具：TTS 播报 + 语音识别
+ * 语音工具：TTS 朗读
  *
  * TTS 策略（重要）：
  *   主通道 → 后端 /api/tts（Windows SAPI 合成，返回 WAV）
@@ -14,34 +14,6 @@
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : null
 
 let currentAudio = null
-
-/**
- * 上报本环境的语音能力（排查用）。
- * 结果保存在后端，访问 /api/tts/selftest 可看到——用于判断
- * WebView2 窗口里到底有没有网页语音可用。
- */
-function reportCapability() {
-  try {
-    if (typeof fetch !== 'function') return
-    const exists = synth ? 1 : 0
-    let count = -1
-    if (synth && typeof synth.getVoices === 'function') {
-      count = synth.getVoices().length
-    }
-    fetch(`/api/tts/clientcap?ss=${exists}&voices=${count}` +
-          `&ua=${encodeURIComponent(navigator.userAgent || '')}`).catch(() => {})
-    // 部分环境语音列表是异步填充的，稍后再报一次
-    if (synth && typeof synth.addEventListener === 'function') {
-      synth.addEventListener('voiceschanged', () => {
-        fetch(`/api/tts/clientcap?ss=1&voices=${synth.getVoices().length}` +
-              `&ua=${encodeURIComponent(navigator.userAgent || '')}`).catch(() => {})
-      }, { once: true })
-    }
-  } catch (e) {
-    /* ignore */
-  }
-}
-reportCapability()
 
 /** Web Speech API 兜底 */
 function webSpeak(text, rate) {
@@ -77,22 +49,22 @@ export function speak(text, { rate = 0.85 } = {}) {
   // 语速倍率 → SAPI 语速（-10 ~ 10）
   const sapiRate = Math.max(-10, Math.min(10, Math.round((rate - 1) * 10)))
 
-  let fellBack = false
-  const fallback = () => {
-    if (fellBack) return
-    fellBack = true
-    webSpeak(text, rate)
-  }
-
-  try {
-    const audio = new Audio(`/api/tts?text=${encodeURIComponent(text)}&rate=${sapiRate}`)
-    audio.onerror = fallback
-    currentAudio = audio
-    const p = audio.play()
-    if (p && typeof p.catch === 'function') p.catch(fallback)
-  } catch (e) {
-    fallback()
-  }
+  if (window.familyOnly) return webSpeak(text, rate)
+  const audio = new Audio()
+  currentAudio = audio
+  fetch('/api/tts', {
+    method:'POST', headers: {'Content-Type':'application/json', 'X-Yinling':'ui'},
+    body:JSON.stringify({text, rate:sapiRate})
+  }).then(async r => {
+    if (!r.ok) throw Error()
+    const blob = await r.blob()
+    if (currentAudio !== audio) return
+    audio.src = URL.createObjectURL(blob)
+    audio.onended = () => URL.revokeObjectURL(audio.src)
+    await audio.play()
+  }).catch(() => {
+    if (currentAudio === audio) webSpeak(text, rate)
+  })
 }
 
 /** 停止当前播报 */
@@ -100,6 +72,7 @@ export function stopSpeak() {
   if (currentAudio) {
     try {
       currentAudio.pause()
+      if (currentAudio.src) URL.revokeObjectURL(currentAudio.src)
       currentAudio.currentTime = 0
     } catch (e) {
       /* ignore */
@@ -119,25 +92,4 @@ export function stopSpeak() {
 export function isSpeaking() {
   if (currentAudio && !currentAudio.paused && !currentAudio.ended) return true
   return synth ? synth.speaking : false
-}
-
-/** 语音识别（Chrome/Edge 支持；WebView2 内可能不可用） */
-export function listenOnce({ onResult, onEnd, onError } = {}) {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!SR) {
-    onError && onError('当前运行环境不支持语音识别，可改用键盘输入')
-    return null
-  }
-  const rec = new SR()
-  rec.lang = 'zh-CN'
-  rec.interimResults = false
-  rec.maxAlternatives = 1
-  rec.onresult = (e) => {
-    const text = e.results[0][0].transcript
-    onResult && onResult(text)
-  }
-  rec.onend = () => onEnd && onEnd()
-  rec.onerror = (e) => onError && onError(e.error)
-  rec.start()
-  return rec
 }

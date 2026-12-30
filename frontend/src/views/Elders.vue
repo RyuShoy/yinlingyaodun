@@ -1,14 +1,8 @@
 <script setup>
-/**
- * 老人档案 —— 多老人支持
- *
- * 定位：为每位老人建档，自动分配唯一「家属绑定码」。
- *      每位老人的用药计划、打卡记录完全独立，互不干扰。
- */
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { listElders, createElder } from '@/api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import api, { listElders, createElder, getBox, notifyError } from '@/api'
 import { getCurrentElder, setCurrentElder } from '@/utils/elder'
 import { speak } from '@/utils/speech'
 import ShieldMark from '@/components/ShieldMark.vue'
@@ -37,11 +31,13 @@ async function load() {
   }
 }
 
-function useElder(e) {
-  setCurrentElder(e)
+async function useElder(e) {
+  code.value=''
+  try{ await setCurrentElder(e) }catch(err){ ElMessage.error(notifyError(err)); return false }
   current.value = getCurrentElder()
   ElMessage.success(`已切换到「${e.name}」`)
   speak(`已切换到${e.name}`)
+  return true
 }
 
 function openCreate() {
@@ -61,8 +57,7 @@ async function doCreate() {
     const { data } = await createElder(name)
     createdElder.value = data.elder
     ElMessage.success('档案已创建')
-    // 逐位念出绑定码，方便老人记
-    speak(`${name}的档案已创建，绑定码是 ${data.elder.family_code.split('').join(' ')}`)
+    speak(name+'的档案已创建')
     load()
   } catch (e) {
     ElMessage.error(e?.response?.data?.detail || '创建失败，请确认后端服务已启动')
@@ -71,28 +66,47 @@ async function doCreate() {
   }
 }
 
-function confirmCreated() {
-  if (createdElder.value) useElder(createdElder.value)
+async function confirmCreated() {
+  if (createdElder.value && !(await useElder(createdElder.value))) return
   showCreate.value = false
 }
 
+const code=ref(''), draft=ref(null)
+const path=()=>'/elders/'+current.value.user_id
+async function manage(action) {
+  const root=path()
+  try{
+    if(action==='profile'){
+      const {data}=await getBox(current.value.user_id)
+      if(path()===root) draft.value={allergies:data.profile.allergies.join('、'),conditions:data.profile.conditions.join('、'),foods:data.profile.foods}
+      return
+    }
+    if(action==='save'){
+      const terms=s=>s.split(/[、,，；;]+/).map(v=>v.trim()).filter(Boolean)
+      const {data}=await api.put(root+'/profile',{allergies:terms(draft.value.allergies),conditions:terms(draft.value.conditions),foods:draft.value.foods})
+      draft.value=null
+      ElMessage.success('档案已更新')
+      if(data.drugs.length) router.push('/box')
+      return
+    }
+    if(action==='invite'){
+      await ElMessageBox.confirm('允许家属查看'+current.value.name+'今天的药名、打卡状态和近七天记录，发送核对提醒和时间建议？新授权将终止原有授权。','确认家属权限',{confirmButtonText:'同意授权',cancelButtonText:'取消'})
+      const {data}=await api.post(root+'/invite')
+      if(path()===root) code.value=data.code
+    }else{
+      if(action==='samples') await ElMessageBox.confirm('清除当前老人的全部包装特征与条码？','确认清除')
+      await api.delete(root+(action==='samples'?'/samples':'/invite'))
+      if(action==='revoke') code.value=''
+      ElMessage.success(action==='samples'?'已清除包装参考':'家属授权已撤销')
+    }
+  }catch(e){if(e!=='cancel'&&e!=='close')ElMessage.error(notifyError(e))}
+}
 onMounted(load)
 </script>
 
 <template>
   <div>
-    <header class="top-bar">
-      <div class="title">
-        <el-icon style="font-size: 30px"><UserFilled /></el-icon>
-        老人档案
-      </div>
-      <div class="tools">
-        <el-button size="large" round @click="router.back()">
-          <el-icon><ArrowLeft /></el-icon>
-          返回
-        </el-button>
-      </div>
-    </header>
+
 
     <div class="page-wrap" v-loading="loading">
       <div v-if="error" class="elder-card">
@@ -104,11 +118,11 @@ onMounted(load)
       <template v-else>
         <!-- 说明 -->
         <div class="elder-card hero">
-          <ShieldMark :size="56" tone="brand" glyph="pill" />
+          <ShieldMark :size="56" />
           <div class="hero-text">
             <div class="hero-title">为每位老人建一份档案</div>
             <div class="hero-sub">
-              建好后把「绑定码」告诉子女，他们就能在「家属守护」里查看这位老人的服药情况。<b>每位老人的用药计划互相独立。</b>
+              可切换本账号下的档案。<b>每位老人的用药计划互相独立。</b>
             </div>
           </div>
           <el-button type="primary" size="large" round class="hero-btn" @click="openCreate">
@@ -117,6 +131,30 @@ onMounted(load)
           </el-button>
         </div>
 
+        <section class="elder-card">
+          <div class="elder-card-title">{{current.name}} · 个人设置</div>
+          <div class="actions">
+            <el-button type="primary" size="large" @click="manage('profile')">过敏、病史与饮食</el-button>
+            <el-button size="large" @click="manage('samples')">清除包装参考</el-button>
+          </div>
+          <div class="actions">
+            <el-button size="large" @click="manage('invite')">授权家属查看</el-button>
+            <el-button size="large" type="danger" plain @click="manage('revoke')">撤销授权</el-button>
+          </div>
+          <div class="notice" v-if="code">一次性授权码 <b class="er-code">{{code}}</b>
+            <p>请让家属在 10 分钟内输入。授权最多 24 小时，退出主程序后失效。</p>
+          </div>
+        </section>
+        <el-dialog v-if="draft" :model-value="true" width="580px" @close="draft=null" :title="current.name+' · 个人档案'">
+          <p>仅在本机按文字匹配药名、成分和禁忌条目。不同写法可能漏检，请与专业人员核对。</p>
+          <label>过敏记录（用顿号分隔）<el-input v-model="draft.allergies" size="large" placeholder="填写过敏药名或成分"/></label>
+          <p><label>病史关键词（用顿号分隔）<el-input v-model="draft.conditions" size="large" placeholder="请按诊断记录填写"/></label></p>
+          <b>要一起核对的饮食项目</b>
+          <el-checkbox-group v-model="draft.foods">
+            <el-checkbox v-for="f in ['西柚汁','蔗糖','维生素K','乙醇（酒精）']" :key="f" :value="f">{{f}}</el-checkbox>
+          </el-checkbox-group>
+          <template #footer><el-button size="large" type="primary" @click="manage('save')">保存并复查</el-button></template>
+        </el-dialog>
         <!-- 档案列表 -->
         <div class="elder-card">
           <div class="elder-card-title">全部档案（{{ elders.length }} 位）</div>
@@ -135,9 +173,8 @@ onMounted(load)
                 <span v-if="e.user_id === current.user_id" class="er-badge">当前老人</span>
               </div>
               <div class="er-meta">
-                绑定码 <b class="er-code">{{ e.family_code }}</b>
-                <span class="er-dot">·</span>
-                在用用药 <b>{{ e.plan_count }}</b> 条
+
+                在用计划 <b>{{ e.plan_count }}</b> 条
               </div>
             </div>
             <el-button
@@ -168,17 +205,13 @@ onMounted(load)
             placeholder="例如：李奶奶"
             @keyup.enter="doCreate"
           />
-          <p class="ad-hint">创建后系统会自动分配一个唯一的 6 位家属绑定码。</p>
+          <p class="ad-hint">新档案默认不与家属共享。</p>
         </template>
 
         <div v-else class="created-box">
           <el-icon class="ok-icon"><CircleCheckFilled /></el-icon>
           <div class="created-name">{{ createdElder.name }}</div>
-          <div class="created-label">家属绑定码</div>
-          <div class="created-code">{{ createdElder.family_code }}</div>
-          <div class="created-hint">
-            把这个 6 位码告诉子女，他们在「家属守护」里输入就能看到这位老人的服药情况。
-          </div>
+          <p>切换后可填写过敏史和病史，或授权家属查看。</p>
         </div>
 
         <template #footer>

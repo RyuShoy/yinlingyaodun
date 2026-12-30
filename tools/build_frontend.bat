@@ -13,7 +13,7 @@ REM  注意：本文件必须保存为 GBK/ANSI 编码，否则中文会乱码。
 REM ============================================================
 
 setlocal
-set ROOT=%~dp0..\..
+set ROOT=%~dp0..
 cd /d "%ROOT%\frontend"
 
 echo.

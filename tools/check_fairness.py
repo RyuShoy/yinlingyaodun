@@ -14,7 +14,7 @@ import re
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parents[1]
 
 # 学校/教师相关线索（尽量宽，宁可多报）
 PATTERNS = [
